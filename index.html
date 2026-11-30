@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your AI Intern Just Started</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+/* ------------------------------------------------------------------ tokens */
+:root {
+  --canvas: #FFFFFF;
+  --inset: #F7F7F8;
+  --chip: #F1F1F3;
+  --line: #ECECEE;
+  --line-2: #E2E2E6;
+  --ink: #111113;
+  --ink-2: #6E6E73;
+  --ink-3: #A1A1A6;
+
+  --brief: #1F6FEB;   --brief-t: #EEF4FF;
+  --play:  #EE6A1B;   --play-t:  #FFF2EA;
+  --badge: #0E9F77;   --badge-t: #E8F6F1;
+  --agent: #6B4EF0;   --agent-t: #F1EEFE;
+  --pink:  #F4A3C8;   --sun: #FFC53D;
+  --red:   #E5484D;
+
+  --r-xl: 48px; --r-lg: 32px; --r-md: 20px; --r-pill: 999px;
+  /* 8px spacing scale */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px; --s7: 96px;
+
+  /* depth: base (hairline) -> elevated -> floating, cool-tinted and low opacity */
+  --e1: 0 1px 2px rgba(26, 36, 64, .04), 0 4px 12px rgba(26, 36, 64, .04);
+  --e2: 0 2px 4px rgba(26, 36, 64, .04), 0 12px 32px rgba(26, 36, 64, .07), 0 32px 64px rgba(26, 36, 64, .05);
+  --e3: 0 4px 8px rgba(26, 36, 64, .05), 0 24px 56px rgba(26, 36, 64, .10), 0 56px 120px rgba(26, 36, 64, .08);
+
+  --spring: cubic-bezier(.22, 1, .36, 1);
+  --press: cubic-bezier(.3, 0, .2, 1);
+
+  --sans: "Geist", ui-sans-serif, -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --serif: "Instrument Serif", ui-serif, "New York", Georgia, serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #EDEDF0; overflow: hidden; }
+body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ------------------------------------------------------------------ stage */
+.viewport { position: fixed; inset: 0; overflow: hidden; }
+.stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%); transform-origin: center; background: var(--canvas); overflow: hidden;
+  box-shadow: var(--e3);
+}
+.slide {
+  position: absolute; inset: 0; padding: 152px 96px 88px;
+  display: flex; flex-direction: column; gap: var(--s5);
+  opacity: 0; pointer-events: none; transition: opacity 420ms var(--press);
+}
+.slide.is-active { opacity: 1; pointer-events: auto; }
+
+/* reveal on enter: transform + opacity only, staggered by --i */
+.slide .r { opacity: 0; transform: translateY(24px) scale(.985); }
+.slide.is-active .r {
+  opacity: 1; transform: none;
+  transition: opacity 700ms var(--spring), transform 900ms var(--spring);
+  transition-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+.slide [data-step] { opacity: 0; transform: translateY(16px) scale(.98); transition: opacity 600ms var(--spring), transform 800ms var(--spring); }
+.slide [data-step].is-shown { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------------ chrome (top nav) */
+.nav {
+  position: absolute; z-index: 5; top: 56px; left: 96px; right: 96px; height: 56px;
+  display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+}
+.nav > * { pointer-events: auto; }
+.nav-group { display: flex; gap: 12px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 26px;
+  border: 1.5px solid var(--line); border-radius: var(--r-pill); background: rgba(255,255,255,.86);
+  font-size: 22px; font-weight: 500; letter-spacing: -.005em; color: var(--ink);
+  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+  transition: transform 160ms var(--press), border-color 200ms var(--press), opacity 300ms var(--press);
+}
+.pill:hover { border-color: var(--line-2); }
+.pill:active { transform: scale(.97); }
+.pill:focus-visible, .ctl:focus-visible, .video-card:focus-visible { outline: 3px solid color-mix(in srgb, var(--brief) 55%, white); outline-offset: 3px; }
+.pill .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); }
+.pill.is-on { border-color: var(--ink); }
+.pill.brief .dot { background: var(--brief); }
+.pill.play .dot { background: var(--play); }
+.pill.badge .dot { background: var(--badge); }
+.pill.agent .dot { background: var(--agent); }
+.eyebrow.agent .dot { background: var(--agent); }
+.eyebrow.caps { font-size: 19px; font-weight: 600; letter-spacing: .08em; }
+.num.agent { background: var(--agent-t); color: var(--agent); }
+.c-agent { color: var(--agent); }
+.ag-title { font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.ag-body { font-size: 23px; line-height: 1.5; color: var(--ink-2); margin-top: 8px; }
+.ag-note { font-size: 24px; line-height: 1.45; font-weight: 500; color: var(--ink); }
+.ag-tag { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--r-pill); background: var(--agent-t); color: #4B32C3; font-size: 18px; font-weight: 600; }
+.ag-icon { width: 100%; height: 190px; object-fit: contain; display: block; }
+.flow { position: relative; height: 380px; }
+.flow .node { position: absolute; top: 0; width: 304px; height: 236px; padding: 28px 30px; border-radius: var(--r-lg); background: #fff; border: 1.5px solid var(--line); box-shadow: var(--e1); }
+.flow .node.hi { background: var(--agent); border-color: var(--agent); box-shadow: 0 12px 32px rgba(107, 78, 240, .25); }
+.flow .node.hi .ag-title, .flow .node.hi .ag-body { color: #fff; }
+.flow .node .ag-title { font-size: 30px; }
+.flow .node .ag-body { font-size: 21px; }
+.flow svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.card.dashed-box { border: 2px dashed color-mix(in srgb, var(--agent) 35%, white); background: #FBFAFF; }
+.pill .muted { color: var(--ink-3); }
+
+/* ------------------------------------------------------------------ type */
+.eyebrow { display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 500; color: var(--ink-2); letter-spacing: .01em; }
+.eyebrow .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); }
+.eyebrow.brief .dot { background: var(--brief); } .eyebrow.play .dot { background: var(--play); } .eyebrow.badge .dot { background: var(--badge); }
+.eyebrow .live { padding: 4px 14px; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: 18px; font-weight: 600; letter-spacing: .02em; }
+h1, h2 { font-weight: 600; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; }
+h1 { font-size: 132px; }
+h2 { font-size: 84px; }
+em.s { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+.lede { font-size: 34px; line-height: 1.45; color: var(--ink-2); letter-spacing: -.01em; max-width: 1100px; }
+.head { display: flex; flex-direction: column; gap: 20px; }
+.c-brief { color: var(--brief); } .c-play { color: var(--play); } .c-badge { color: var(--badge); }
+.label { font-size: 18px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.mono { font-family: var(--mono); }
+
+/* ------------------------------------------------------------------ surfaces */
+.card {
+  position: relative; background: var(--canvas); border: 1.5px solid var(--line);
+  border-radius: var(--r-xl); padding: var(--s5); overflow: hidden;
+}
+.card.inset { background: var(--inset); }
+.card.float { box-shadow: var(--e2); }
+.row { display: flex; gap: var(--s4); min-height: 0; }
+.col { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.grow { flex: 1; min-height: 0; }
+
+/* mesh: layered radial gradients + SVG grain, the reference's hero texture */
+.mesh {
+  background:
+    radial-gradient(60% 70% at 92% 6%, rgba(255,197,61,.85), transparent 60%),
+    radial-gradient(55% 65% at 66% 30%, rgba(244,163,200,.9), transparent 62%),
+    radial-gradient(80% 90% at 8% 100%, rgba(31,111,235,.95), transparent 64%),
+    radial-gradient(70% 80% at 100% 100%, rgba(31,111,235,.55), transparent 60%),
+    linear-gradient(160deg, #B9C9F5 0%, #E9D6EA 45%, #8DB0F2 100%);
+  border-color: transparent;
+}
+.mesh.soft {
+  background:
+    radial-gradient(55% 70% at 100% 0%, rgba(244,163,200,.45), transparent 60%),
+    radial-gradient(60% 70% at 0% 100%, rgba(31,111,235,.28), transparent 62%),
+    radial-gradient(40% 50% at 85% 100%, rgba(255,197,61,.30), transparent 60%),
+    #FBFBFC;
+  border-color: var(--line);
+}
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  opacity: .22; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.glass {
+  background: rgba(255,255,255,.22); border: 1.5px solid rgba(255,255,255,.45);
+  backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border-radius: var(--r-lg); color: #fff;
+}
+
+/* icon tiles (match video art) */
+.tile { width: 88px; height: 88px; flex: none; border-radius: 24px; background: #fff; border: 1.5px solid var(--line); box-shadow: var(--e1); display: grid; place-items: center; }
+.tile svg { width: 48px; height: 48px; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tile.brief svg { stroke: var(--brief); } .tile.play svg { stroke: var(--play); } .tile.badge svg { stroke: var(--badge); }
+.tile.sm { width: 64px; height: 64px; border-radius: 18px; } .tile.sm svg { width: 34px; height: 34px; }
+
+/* video card */
+.video-card { position: relative; padding: 0; border-radius: var(--r-lg); overflow: hidden; cursor: pointer; background: var(--inset); box-shadow: var(--e2); border: 1.5px solid var(--line); aspect-ratio: 16 / 9; flex: none; transition: transform 200ms var(--press); }
+.video-card:active { transform: scale(.995); }
+.video-card video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video-card .vctl {
+  position: absolute; right: 20px; bottom: 20px; height: 48px; padding: 0 18px 0 14px; gap: 8px;
+  display: inline-flex; align-items: center; border-radius: var(--r-pill); font-size: 17px; font-weight: 500;
+  background: rgba(255,255,255,.82); border: 1.5px solid var(--line); color: var(--ink);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  opacity: 0; transform: translateY(6px); transition: opacity 240ms var(--press), transform 300ms var(--spring);
+}
+.video-card:hover .vctl, .video-card.is-paused .vctl, .video-card:focus-visible .vctl { opacity: 1; transform: none; }
+.vctl svg { width: 18px; height: 18px; fill: var(--ink); }
+.video-card .ic-play { display: none; } .video-card.is-paused .ic-play { display: block; } .video-card.is-paused .ic-pause { display: none; }
+
+/* lists */
+.steps { display: flex; flex-direction: column; gap: var(--s4); }
+.step { display: flex; gap: 24px; align-items: flex-start; }
+.num { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 600; background: var(--chip); color: var(--ink); }
+.num.brief { background: var(--brief-t); color: var(--brief); } .num.play { background: var(--play-t); color: var(--play); } .num.badge { background: var(--badge-t); color: var(--badge); }
+.step h4 { font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.step p { font-size: 25px; color: var(--ink-2); line-height: 1.5; margin-top: 6px; }
+
+.code {
+  font-family: var(--mono); font-size: 25px; line-height: 1.75; color: var(--ink);
+  background: var(--inset); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 36px 40px; white-space: pre;
+}
+.code .k { color: var(--brief); font-weight: 600; } .code .kp { color: var(--play); font-weight: 600; }
+.code .c { color: var(--ink-3); } .code .blank { color: var(--ink-3); letter-spacing: .02em; }
+.code .bar { display: flex; gap: 8px; margin: -10px 0 18px; } .code .bar i { width: 12px; height: 12px; border-radius: 50%; background: var(--line-2); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 12px; }
+.chip { height: 52px; padding: 0 22px; border-radius: var(--r-pill); display: inline-flex; align-items: center; font-size: 22px; font-weight: 500; background: var(--chip); color: var(--ink); }
+.chip.play { background: var(--play-t); color: #B44A0C; }
+
+.callout { display: flex; align-items: center; gap: 20px; font-size: 26px; color: var(--ink-2); line-height: 1.45; }
+.callout b { color: var(--ink); font-weight: 600; }
+
+/* ------------------------------------------------------------------ controls */
+.hud { position: fixed; z-index: 10; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: var(--r-pill); background: rgba(255,255,255,.8); border: 1px solid var(--line); box-shadow: var(--e1); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); opacity: 0; transition: opacity 300ms var(--press); }
+body:hover .hud, .hud:focus-within { opacity: 1; }
+.ctl { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; transition: transform 140ms var(--press), background-color 160ms var(--press); }
+.ctl:hover { background: var(--chip); } .ctl:active { transform: scale(.92); }
+.ctl svg { width: 16px; height: 16px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.count { font-size: 13px; font-weight: 500; color: var(--ink-2); min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+.progress { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform 600ms var(--spring); z-index: 6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide .r, .slide.is-active .r, .slide [data-step] { transform: none !important; transition: opacity 200ms ease !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pill, .glass, .hud, .vctl { backdrop-filter: none !important; background: #fff !important; }
+  .glass { color: var(--ink); }
+}
+</style>
+</head>
+<body>
+
+<!-- shared icon symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 48 48"><path d="M12 5h16l9 9v27a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M28 5v9h9"/><path d="M16 23h16M16 29h16M16 35h10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 48 48"><path d="M24 11c-5-4-12-5-19-4v31c7-1 14 0 19 4 5-4 12-5 19-4V7c-7-1-14 0-19 4z"/><path d="M24 11v31"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 48 48"><path d="M18 4v9M30 4v9"/><rect x="12" y="13" width="24" height="16" rx="5"/><path d="M24 29v6c0 5 3 8 8 8h8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+  <!-- persistent top nav: wayfinding through the three ideas -->
+  <nav class="nav" aria-label="Sections">
+    <button class="pill" data-go="0">AI Pod <span class="muted">· Design session</span></button>
+    <div class="nav-group">
+      <button class="pill brief" data-go="3" data-sec="brief"><span class="dot"></span>The brief</button>
+      <button class="pill play" data-go="6" data-sec="play"><span class="dot"></span>The playbook</button>
+      <button class="pill badge" data-go="9" data-sec="badge"><span class="dot"></span>The badge</button>
+      <button class="pill agent" data-go="15" data-sec="agent"><span class="dot"></span>Agents</button>
+    </div>
+  </nav>
+
+  <!-- 01 · Cover -->
+  <section class="slide" data-sec="">
+    <div class="row grow" style="gap:48px">
+      <div class="col" style="flex:1; justify-content:center; gap:40px; padding-right:16px">
+        <h1 class="r" style="--i:1">Your AI intern <em class="s">just started.</em></h1>
+        <p class="lede r" style="--i:2; max-width:760px">Let’s onboard it: <b class="c-brief" style="font-weight:600">Markdown</b>, <b class="c-play" style="font-weight:600">Skills</b> and <b class="c-badge" style="font-weight:600">MCP</b> for designers.</p>
+        <div class="r" style="--i:3; display:flex; gap:12px; align-items:center">
+          <span class="pill" style="height:64px; padding:0 30px; font-size:24px">Join the poll: [poll link]</span>
+          <span class="pill" style="width:64px; height:64px; padding:0; justify-content:center"><svg width="26" height="26" style="stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><use href="#i-arrow"/></svg></span>
+        </div>
+      </div>
+      <div class="card mesh grain r" style="--i:2; width:840px; flex:none; padding:0">
+        <img src="assets/cover.png" alt="An abstract figure with an AI badge, surrounded by three icons: a document, a book and a plug" style="position:absolute; inset:0; margin:auto; width:720px; height:720px; top:-60px">
+        <div class="glass" style="position:absolute; left:32px; right:32px; bottom:32px; padding:28px 32px; display:flex; justify-content:space-between; align-items:flex-end">
+          <div style="font-size:30px; line-height:1.35; font-weight:500; letter-spacing:-.01em">Brief it. Teach it.<br>Connect it.</div>
+          <div style="font-size:20px; opacity:.9">.md · Skill · MCP</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · Before / after video + vote -->
+  <section class="slide" data-sec="" data-steps="1">
+    <div class="row grow" style="align-items:stretch">
+      <div class="video-card r" style="--i:0; width:1200px; align-self:center" tabindex="0" role="button" aria-label="Play or pause video">
+        <video src="videos/01-before-after.mp4" poster="assets/v1_still.png" muted playsinline preload="auto" aria-label="Video: the same prompt produces a generic pricing card (A) and an on-brand one (B), ending on the question What changed?"></video>
+        <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
+      </div>
+      <div class="col grow" style="justify-content:center">
+        <div class="card r" style="--i:1; padding:40px">
+          <div class="label">Vote now</div>
+          <h3 style="font-size:44px; font-weight:600; letter-spacing:-.03em; margin:12px 0 28px">What made B better?</h3>
+          <div class="col" style="gap:12px">
+            <div class="callout" style="color:var(--ink)"><span class="num">A</span>A better model</div>
+            <div class="callout" style="color:var(--ink)"><span class="num">B</span>A longer prompt</div>
+            <div class="callout" style="color:var(--ink)"><span class="num">C</span>Something else</div>
+          </div>
+        </div>
+        <div class="card mesh soft grain float" data-step="1" style="padding:40px">
+          <div class="label">The answer</div>
+          <div style="font-size:64px; font-weight:600; letter-spacing:-.035em; margin:8px 0 12px">It was <em class="s">C.</em></div>
+          <p style="font-size:26px; line-height:1.5; color:var(--ink-2)">Same model. Same short prompt.<br><b style="color:var(--ink)">B had context.</b></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · Intern analogy -->
+  <section class="slide" data-sec="">
+    <div class="head">
+      <h2 class="r" style="--i:0; max-width:1500px">AI only knows what you <em class="s">put in front of it.</em></h2>
+      <p class="lede r" style="--i:1; max-width:1500px">Think of a brilliant intern on day one: talented, fast, and knows <b style="color:var(--ink); font-weight:600">nothing about us</b>.</p>
+    </div>
+    <div class="row grow">
+      <div class="card mesh soft grain r" style="--i:2; width:620px; flex:none; display:grid; place-items:center; padding:0">
+        <img src="assets/figure.png" alt="An abstract figure wearing an Intern badge" style="width:460px; height:490px; object-fit:contain">
+      </div>
+      <div class="col grow" style="gap:20px">
+        <div class="card r" style="--i:3; flex:1; display:flex; align-items:center; gap:32px; padding:32px 40px">
+          <span class="tile brief"><svg><use href="#i-doc"/></svg></span>
+          <div><div style="font-size:42px; font-weight:600; letter-spacing:-.025em">The brief</div><div style="font-size:26px; color:var(--ink-2); margin-top:4px">Who we are · <span class="c-brief">.md file</span></div></div>
+        </div>
+        <div class="card r" style="--i:4; flex:1; display:flex; align-items:center; gap:32px; padding:32px 40px">
+          <span class="tile play"><svg><use href="#i-book"/></svg></span>
+          <div><div style="font-size:42px; font-weight:600; letter-spacing:-.025em">The playbook</div><div style="font-size:26px; color:var(--ink-2); margin-top:4px">How we do things · <span class="c-play">Skill</span></div></div>
+        </div>
+        <div class="card r" style="--i:5; flex:1; display:flex; align-items:center; gap:32px; padding:32px 40px">
+          <span class="tile badge"><svg><use href="#i-plug"/></svg></span>
+          <div><div style="font-size:42px; font-weight:600; letter-spacing:-.025em">The access badge</div><div style="font-size:26px; color:var(--ink-2); margin-top:4px">Reach our tools · <span class="c-badge">MCP</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Markdown -->
+  <section class="slide" data-sec="brief">
+    <div class="head">
+      <div class="eyebrow brief r" style="--i:0"><span class="dot"></span>1 · The brief</div>
+      <h2 class="r" style="--i:1">Markdown: plain text, <em class="s">with structure.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="video-card r" style="--i:2; height:100%; aspect-ratio:16/9" tabindex="0" role="button" aria-label="Play or pause video">
+        <video src="videos/02-markdown-in-30s.mp4" poster="assets/v2_still.png" muted playsinline preload="auto" aria-label="Video: Markdown typed on the left renders as a formatted brief on the right"></video>
+        <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
+      </div>
+      <div class="card r" style="--i:3; flex:1; padding:40px">
+        <div class="label" style="margin-bottom:20px">The five symbols</div>
+        <div style="display:grid; grid-template-columns:auto 1fr; gap:0 28px; font-size:28px; align-items:center">
+          <span class="mono c-brief" style="font-weight:600; padding:16px 0; border-bottom:1.5px solid var(--line)">#</span><span style="padding:16px 0; border-bottom:1.5px solid var(--line)">Heading</span>
+          <span class="mono c-brief" style="font-weight:600; padding:16px 0; border-bottom:1.5px solid var(--line)">##</span><span style="padding:16px 0; border-bottom:1.5px solid var(--line)">Subheading</span>
+          <span class="mono c-brief" style="font-weight:600; padding:16px 0; border-bottom:1.5px solid var(--line)">-</span><span style="padding:16px 0; border-bottom:1.5px solid var(--line)">List item</span>
+          <span class="mono c-brief" style="font-weight:600; padding:16px 0; border-bottom:1.5px solid var(--line)">**word**</span><span style="padding:16px 0; border-bottom:1.5px solid var(--line); font-weight:600">Bold</span>
+          <span class="mono c-brief" style="font-weight:600; padding:16px 0">[text](url)</span><span style="padding:16px 0; text-decoration:underline; text-underline-offset:5px">Link</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Files the AI reads -->
+  <section class="slide" data-sec="brief">
+    <div class="head">
+      <div class="eyebrow brief r" style="--i:0"><span class="dot"></span>1 · The brief</div>
+      <h2 class="r" style="--i:1">Files the AI reads <em class="s">before it starts.</em></h2>
+      <p class="lede r" style="--i:2; font-size:30px">Humans can read them. Machines can read them. You write them once.</p>
+    </div>
+    <div class="row grow">
+      <div style="flex:1; display:grid; grid-template-columns:1fr 1fr; gap:24px">
+        <div class="card r" style="--i:3; padding:36px"><div class="mono" style="font-size:28px; font-weight:600">README.md</div><p style="font-size:24px; line-height:1.5; color:var(--ink-2); margin-top:12px">For people. The human intro to a project.</p></div>
+        <div class="card r" style="--i:4; padding:36px; border-color:color-mix(in srgb, var(--brief) 30%, white)"><div class="mono c-brief" style="font-size:28px; font-weight:600">CLAUDE.md</div><p style="font-size:24px; line-height:1.5; color:var(--ink-2); margin-top:12px">Claude’s project brief, loaded every session.</p></div>
+        <div class="card r" style="--i:5; padding:36px"><div class="mono" style="font-size:28px; font-weight:600">AGENTS.md</div><p style="font-size:24px; line-height:1.5; color:var(--ink-2); margin-top:12px">The same idea, shared by Cursor, Codex and Copilot.</p></div>
+        <div class="card r" style="--i:6; padding:36px; border-color:color-mix(in srgb, var(--brief) 30%, white)"><div class="mono c-brief" style="font-size:28px; font-weight:600">DESIGN.md</div><p style="font-size:24px; line-height:1.5; color:var(--ink-2); margin-top:12px">Your visual identity, written for AI. An open spec from Google Stitch.</p></div>
+      </div>
+      <div class="code r" style="--i:5; width:720px; flex:none; font-size:23px; line-height:1.7"><div class="bar"><i></i><i></i><i></i></div><span class="k">#</span> DESIGN.md <span class="c">— Acme</span>
+<span class="k">##</span> Colour
+<span class="k">-</span> primary: #5AA9FF
+<span class="k">-</span> surface: #1C1C20 · text: #F5F5F7
+<span class="k">##</span> Type
+<span class="k">-</span> Inter · 24 / 32 / 44 / 72 / 120
+<span class="k">-</span> spacing unit: 8px
+<span class="k">##</span> Tone
+<span class="k">-</span> warm, direct, no jargon
+<span class="k">##</span> Never
+<span class="k">-</span> use pure black (#000)
+<span class="k">-</span> use more than two accents</div>
+    </div>
+  </section>
+
+  <!-- 06 · Live: write ours -->
+  <section class="slide" data-sec="brief">
+    <div class="head">
+      <div class="eyebrow brief r" style="--i:0"><span class="dot"></span>1 · The brief <span class="live">Live</span></div>
+      <h2 class="r" style="--i:1">Let’s write ours <em class="s">in two minutes.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="code r" style="--i:2; width:840px; flex:none; font-size:28px; line-height:1.8"><div class="bar"><i></i><i></i><i></i></div><span class="k">#</span> DESIGN.md <span class="c">— [our team]</span>
+<span class="k">##</span> Colours
+<span class="k">-</span> primary: <span class="blank">__________</span>
+<span class="k">##</span> Type
+<span class="k">-</span> font: <span class="blank">__________</span>
+<span class="k">##</span> Tone
+<span class="k">-</span> <span class="blank">__________</span>
+<span class="k">##</span> Never
+<span class="k">-</span> <span class="blank">__________</span></div>
+      <div class="col grow">
+        <div class="card r" style="--i:3; flex:1; padding:40px">
+          <div class="label" style="margin-bottom:28px">Shout it out</div>
+          <div class="steps" style="gap:22px">
+            <div class="step" style="align-items:center"><span class="num brief">1</span><h4 style="font-weight:500">Our primary colour</h4></div>
+            <div class="step" style="align-items:center"><span class="num brief">2</span><h4 style="font-weight:500">Our font</h4></div>
+            <div class="step" style="align-items:center"><span class="num brief">3</span><h4 style="font-weight:500">One word for our tone</h4></div>
+            <div class="step" style="align-items:center"><span class="num brief">4</span><h4 style="font-weight:500">One thing AI always gets wrong</h4></div>
+          </div>
+        </div>
+        <div class="card mesh soft grain r" style="--i:4; padding:32px 40px">
+          <div class="callout" style="font-size:25px"><span>Paste it into Claude: <b>“Design a pricing card.”</b><br>That’s how you get <b>B</b>.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · Brief vs playbook -->
+  <section class="slide" data-sec="play">
+    <div class="head">
+      <div class="eyebrow play r" style="--i:0"><span class="dot"></span>2 · The playbook</div>
+      <h2 class="r" style="--i:1">A brief is always read.<br><em class="s">A playbook opens only when needed.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="col r" style="--i:2; width:520px; flex:none; gap:20px">
+        <div class="card" style="flex:1; display:flex; gap:24px; align-items:center; padding:32px">
+          <span class="tile sm brief"><svg><use href="#i-doc"/></svg></span>
+          <div><div style="font-size:34px; font-weight:600; letter-spacing:-.02em">Brief</div><div style="font-size:23px; color:var(--ink-2); margin-top:4px; line-height:1.45">Always read. Who we are.</div></div>
+        </div>
+        <div class="card" style="flex:1; display:flex; gap:24px; align-items:center; padding:32px; border-color:color-mix(in srgb, var(--play) 35%, white)">
+          <span class="tile sm play"><svg><use href="#i-book"/></svg></span>
+          <div><div style="font-size:34px; font-weight:600; letter-spacing:-.02em">Playbook</div><div style="font-size:23px; color:var(--ink-2); margin-top:4px; line-height:1.45">Opened when needed. How to do one task.</div></div>
+        </div>
+      </div>
+      <div class="card inset r" style="--i:3; flex:1; padding:40px; display:flex; flex-direction:column; justify-content:space-between">
+        <div>
+          <div class="label" style="margin-bottom:20px">A skill is a folder</div>
+          <div class="mono" style="font-size:28px; line-height:1.8; white-space:pre"><span style="font-weight:600">design-critique/</span>
+<span style="color:var(--ink-3)">├─</span> <span class="c-play" style="font-weight:600">SKILL.md</span>
+<span style="color:var(--ink-3)">├─</span> checklist.md
+<span style="color:var(--ink-3)">└─</span> examples/</div>
+        </div>
+        <p style="font-size:24px; color:var(--ink-2); line-height:1.5">Only <span class="mono c-play" style="font-weight:600">SKILL.md</span> is required. The rest is optional.</p>
+      </div>
+      <div class="code r" style="--i:4; width:600px; flex:none; font-size:23px; line-height:1.7; padding:36px"><span class="label" style="font-family:var(--sans); font-size:16px">When to use it</span>
+<span class="c">---</span>
+<span class="kp">name:</span> design-critique
+<span class="kp">description:</span> Use when
+  reviewing a mockup for
+  hierarchy and spacing.
+<span class="c">---</span>
+<span class="label" style="font-family:var(--sans); font-size:16px">How to do it</span>
+<span class="kp">#</span> Design critique
+1. Check hierarchy first
+2. Spacing on the 8px grid
+3. List 3 fixes, top first</div>
+    </div>
+  </section>
+
+  <!-- 08 · Skill shelf video -->
+  <section class="slide" data-sec="play">
+    <div class="head">
+      <div class="eyebrow play r" style="--i:0"><span class="dot"></span>2 · The playbook</div>
+      <h2 class="r" style="--i:1">It reads every label, <em class="s">then opens one.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="video-card r" style="--i:2; height:100%" tabindex="0" role="button" aria-label="Play or pause video">
+        <video src="videos/03-skills-playbook-shelf.mp4" poster="assets/v3_still.png" muted playsinline preload="auto" aria-label="Video: the AI scans a shelf of skills and opens only the accessibility check"></video>
+        <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
+      </div>
+      <div class="col grow">
+        <div class="card r" style="--i:3; padding:36px">
+          <div class="label" style="margin-bottom:20px">An open format. Works in</div>
+          <div class="chips">
+            <span class="chip play">Claude</span><span class="chip play">Cursor</span><span class="chip play">GitHub Copilot</span>
+            <span class="chip play">Codex</span><span class="chip play">Gemini CLI</span><span class="chip play">VS Code</span>
+          </div>
+        </div>
+        <div class="card r" style="--i:4; flex:1; padding:36px">
+          <div class="label" style="margin-bottom:20px">Skills to try first</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px 24px; font-size:25px">
+            <span>Design critique</span><span>UX copy review</span><span>Accessibility check</span><span>Handoff spec</span><span>Research synthesis</span><span>Component naming</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 · Live demo skill -->
+  <section class="slide" data-sec="play">
+    <div class="head">
+      <div class="eyebrow play r" style="--i:0"><span class="dot"></span>2 · The playbook <span class="live">Live demo</span></div>
+      <h2 class="r" style="--i:1">Watch a skill do <em class="s">the boring part.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="card r" style="--i:2; flex:1; padding:48px; display:flex; flex-direction:column; justify-content:center">
+        <div class="steps" style="gap:44px">
+          <div class="step"><span class="num play">1</span><div><h4>Show the SKILL.md</h4><p>Ten seconds. Point at the description line.</p></div></div>
+          <div class="step"><span class="num play">2</span><div><h4>Drop in a real screen</h4><p>“Critique this checkout screen.” No other instructions.</p></div></div>
+          <div class="step"><span class="num play">3</span><div><h4>Show it followed the steps</h4><p>Hierarchy, then spacing, then three fixes. In order.</p></div></div>
+        </div>
+      </div>
+      <div class="col r" style="--i:3; width:680px; flex:none; gap:20px">
+        <div class="card inset" style="flex:1; padding:40px">
+          <div class="label">Without the skill</div>
+          <div style="font-size:44px; font-weight:600; letter-spacing:-.03em; margin:14px 0 8px; color:var(--ink-2)">Generic tips.</div>
+          <p style="font-size:25px; color:var(--ink-3)">Different every time you ask.</p>
+        </div>
+        <div class="card float" style="flex:1; padding:40px; border-color:color-mix(in srgb, var(--play) 35%, white)">
+          <div class="label c-play">With the skill</div>
+          <div style="font-size:44px; font-weight:600; letter-spacing:-.03em; margin:14px 0 8px">Your team’s checklist.</div>
+          <p style="font-size:25px; color:var(--ink-2)">Same steps, same order, every time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · MCP video -->
+  <section class="slide" data-sec="badge">
+    <div class="head">
+      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · The access badge</div>
+      <h2 class="r" style="--i:1">MCP: one plug between AI <em class="s">and your tools.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="video-card r" style="--i:2; height:100%" tabindex="0" role="button" aria-label="Play or pause video">
+        <video src="videos/04-mcp-one-plug.mp4" poster="assets/v4_still.png" muted playsinline preload="auto" aria-label="Video: tangled custom connections are replaced by one MCP plug to every tool"></video>
+        <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
+      </div>
+      <div class="col grow">
+        <div class="card inset r" style="--i:3; padding:36px">
+          <div class="label">Life before MCP</div>
+          <div style="font-size:34px; font-weight:600; letter-spacing:-.02em; margin-top:12px; line-height:1.25; color:var(--ink-2)">Copy. Paste. Screenshot. Explain. Repeat.</div>
+        </div>
+        <div class="card r" style="--i:4; flex:1; padding:36px; display:flex; flex-direction:column">
+          <div class="label" style="margin-bottom:20px">How it works</div>
+          <div class="col" style="gap:0; flex:1; justify-content:space-between">
+            <div><div style="font-size:30px; font-weight:600">AI app</div><div style="font-size:22px; color:var(--ink-2)">Claude, Cursor</div></div>
+            <div class="mono c-badge" style="font-size:20px">↕ two-way</div>
+            <div><div style="font-size:30px; font-weight:600" class="c-badge">MCP server</div><div style="font-size:22px; color:var(--ink-2)">Figma’s connector</div></div>
+            <div class="mono c-badge" style="font-size:20px">↕ two-way</div>
+            <div><div style="font-size:30px; font-weight:600">Your tool</div><div style="font-size:22px; color:var(--ink-2)">a Figma file</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · Figma as input -->
+  <section class="slide" data-sec="badge">
+    <div class="head">
+      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · The access badge</div>
+      <h2 class="r" style="--i:1">Your Figma file is <em class="s">now an input.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="col grow">
+        <div class="card inset r" style="--i:2; display:flex; gap:32px; align-items:center; padding:36px">
+          <div style="width:200px; height:128px; flex:none; border-radius:16px; background:repeating-linear-gradient(135deg, #ECECEF 0 10px, #F4F4F6 10px 20px); border:1.5px solid var(--line)"></div>
+          <div><div class="label">Before: a screenshot</div><p style="font-size:28px; margin-top:10px; line-height:1.4"><b style="font-weight:600">Just pixels.</b> <span style="color:var(--ink-2)">The AI guesses your spacing and colours.</span></p></div>
+        </div>
+        <div class="card r" style="--i:3; flex:1; padding:36px; border-color:color-mix(in srgb, var(--badge) 35%, white)">
+          <div class="label c-badge">With MCP: the real structure</div>
+          <div class="mono" style="font-size:26px; line-height:1.9; margin-top:16px; white-space:pre"><span style="font-weight:600">Card / Pricing</span>
+<span style="color:var(--ink-3)">├─</span> <span class="c-badge">color.brand.primary</span>
+<span style="color:var(--ink-3)">├─</span> <span class="c-badge">space.8 · auto-layout</span>
+<span style="color:var(--ink-3)">└─</span> <span style="font-weight:600">Button / Primary</span></div>
+        </div>
+      </div>
+      <div class="col r" style="--i:4; width:700px; flex:none">
+        <div class="card" style="flex:1; padding:40px">
+          <div style="font-size:36px; font-weight:600; letter-spacing:-.02em; margin-bottom:24px">Messy file in, <em class="s">messy code out.</em></div>
+          <div class="col" style="gap:16px; font-size:27px">
+            <div style="display:flex; gap:16px; align-items:center"><svg width="28" height="28" style="stroke:var(--badge);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg>Name your layers</div>
+            <div style="display:flex; gap:16px; align-items:center"><svg width="28" height="28" style="stroke:var(--badge);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg>Use components</div>
+            <div style="display:flex; gap:16px; align-items:center"><svg width="28" height="28" style="stroke:var(--badge);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg>Variables, not raw hex</div>
+            <div style="display:flex; gap:16px; align-items:center"><svg width="28" height="28" style="stroke:var(--badge);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg>Auto-layout everywhere</div>
+            <div style="display:flex; gap:16px; align-items:center"><svg width="28" height="28" style="stroke:var(--badge);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg>Annotate your intent</div>
+          </div>
+        </div>
+        <div class="card inset" style="padding:28px 36px"><p style="font-size:22px; color:var(--ink-2); line-height:1.5">Connect only the tools and MCP servers your company has approved.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · Live demo Figma -->
+  <section class="slide" data-sec="badge">
+    <div class="head">
+      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · The access badge <span class="live">Live demo</span></div>
+      <h2 class="r" style="--i:1">From Figma frame <em class="s">to built component.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="card r" style="--i:2; flex:1; padding:48px; display:flex; flex-direction:column; justify-content:center">
+        <div class="steps" style="gap:44px">
+          <div class="step"><span class="num badge">1</span><div><h4>Copy a frame link</h4><p>In Figma: right-click the frame, Copy link to selection.</p></div></div>
+          <div class="step"><span class="num badge">2</span><div><h4>Paste it into Claude</h4><p>“Build this frame using our tokens.”</p></div></div>
+          <div class="step"><span class="num badge">3</span><div><h4>Put them side by side</h4><p>Compare the result with the design. Fix what’s off.</p></div></div>
+        </div>
+      </div>
+      <div class="col r" style="--i:3; width:680px; flex:none; gap:20px">
+        <div class="card float" style="flex:1; padding:40px">
+          <div class="label">Setup, once</div>
+          <div style="font-size:36px; font-weight:600; letter-spacing:-.02em; margin:14px 0 10px">Figma’s MCP server</div>
+          <div class="mono c-badge" style="font-size:24px; background:var(--badge-t); display:inline-block; padding:8px 16px; border-radius:12px">mcp.figma.com/mcp</div>
+          <p style="font-size:23px; color:var(--ink-2); margin-top:18px; line-height:1.5">Add it in Claude or Cursor. After that, any frame link works.</p>
+        </div>
+        <div class="card mesh soft grain" style="padding:36px 40px">
+          <div class="label">Then try</div>
+          <p style="font-size:28px; margin-top:12px; line-height:1.4; font-weight:500">“Check this frame against our accessibility skill.”</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 · Which one -->
+  <section class="slide" data-sec="">
+    <div class="head">
+      <div class="eyebrow r" style="--i:0"><span class="dot"></span>All together</div>
+      <h2 class="r" style="--i:1">Which one <em class="s">do I use?</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="video-card r" style="--i:2; height:100%" tabindex="0" role="button" aria-label="Play or pause video">
+        <video src="videos/05-the-stack.mp4" poster="assets/v5_still.png" muted playsinline preload="auto" aria-label="Video: the intern gains a brief, a playbook and a badge and becomes a teammate"></video>
+        <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
+      </div>
+      <div class="col grow" style="gap:16px; justify-content:center">
+        <div class="card r" style="--i:3; display:flex; gap:24px; align-items:center; padding:28px 32px"><span class="tile sm brief"><svg><use href="#i-doc"/></svg></span><div><div style="font-size:24px; color:var(--ink-2)">About who we are?</div><div style="font-size:36px; font-weight:600; letter-spacing:-.02em" class="c-brief">An .md file</div></div></div>
+        <div class="card r" style="--i:4; display:flex; gap:24px; align-items:center; padding:28px 32px"><span class="tile sm play"><svg><use href="#i-book"/></svg></span><div><div style="font-size:24px; color:var(--ink-2)">A task you repeat?</div><div style="font-size:36px; font-weight:600; letter-spacing:-.02em" class="c-play">A Skill</div></div></div>
+        <div class="card r" style="--i:5; display:flex; gap:24px; align-items:center; padding:28px 32px"><span class="tile sm badge"><svg><use href="#i-plug"/></svg></span><div><div style="font-size:24px; color:var(--ink-2)">Needs live data from a tool?</div><div style="font-size:36px; font-weight:600; letter-spacing:-.02em" class="c-badge">MCP</div></div></div>
+        <div class="r" style="--i:6; font-size:40px; padding:8px 8px 0; color:var(--ink-2)">Often: <em class="s" style="color:var(--ink)">all three.</em></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 · Workflow -->
+  <section class="slide" data-sec="">
+    <div class="head">
+      <div class="eyebrow r" style="--i:0"><span class="dot"></span>All together</div>
+      <h2 class="r" style="--i:1">One workflow, <em class="s">all three.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="video-card r" style="--i:2; height:100%" tabindex="0" role="button" aria-label="Play or pause video">
+        <video src="videos/06-sample-workflow.mp4" poster="assets/v6_still.png" muted playsinline preload="auto" aria-label="Video: a payment card is read via Figma MCP, built with DESIGN.md and fixed by the accessibility skill"></video>
+        <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
+      </div>
+      <div class="card r" style="--i:3; flex:1; padding:32px; display:flex; flex-direction:column; gap:24px">
+        <div class="label">Remember B?</div>
+        <img src="assets/v1_cards.png" alt="Card B from the opening video" style="width:100%; border-radius:20px; border:1.5px solid var(--line)">
+        <div class="col" style="gap:10px; font-size:28px; font-weight:600; letter-spacing:-.015em">
+          <span class="c-brief mono" style="font-size:26px">DESIGN.md</span>
+          <span class="c-play">+ design-critique skill</span>
+          <span class="c-badge">+ Figma MCP</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 · Your turn -->
+  <section class="slide" data-sec="">
+    <div class="head">
+      <div class="eyebrow r" style="--i:0"><span class="dot"></span>Your turn · 4 minutes</div>
+      <h2 class="r" style="--i:1">Write your first <em class="s">skill description.</em></h2>
+    </div>
+    <div class="row grow">
+      <div class="card r" style="--i:2; flex:1; padding:44px">
+        <div class="label" style="margin-bottom:28px">Pick a task you repeat every week</div>
+        <div class="mono" style="font-size:28px; line-height:2.1; white-space:pre"><span class="c-play" style="font-weight:600">Name:</span>     <span style="color:var(--ink-3)">__________________</span>
+<span class="c-play" style="font-weight:600">Use when:</span> <span style="color:var(--ink-3)">______________</span>
+<span class="c-play" style="font-weight:600">Steps:</span>
+  1. <span style="color:var(--ink-3)">__________________</span>
+  2. <span style="color:var(--ink-3)">__________________</span>
+  3. <span style="color:var(--ink-3)">__________________</span></div>
+      </div>
+      <div class="col r" style="--i:3; width:760px; flex:none; gap:20px">
+        <div class="card mesh grain" style="flex:1; padding:40px 44px; display:flex; align-items:flex-end">
+          <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,28,80,.42), rgba(12,28,80,0) 75%); mix-blend-mode:multiply"></div>
+          <div style="position:relative; font-size:60px; font-weight:600; letter-spacing:-.035em; line-height:1.04; color:#fff">Brief it. Teach it.<br><em class="s">Connect it.</em></div>
+        </div>
+        <div class="card" style="padding:28px 36px">
+          <div class="label">Starter kit</div>
+          <p style="font-size:22px; margin-top:8px; line-height:1.5">DESIGN.md template · Skill template · Cheat sheet · Figma hygiene checklist · Recording</p>
+        </div>
+        <div class="card inset" style="padding:28px 36px">
+          <div class="label">What’s next</div>
+          <p style="font-size:22px; margin-top:8px; line-height:1.5">Office hours [date] · Slack [#channel] · Show and tell in two weeks: bring your skill</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Part two: AI agents (content as authored, restyled) ================= -->
+
+  <!-- 16 · Generative vs agentic -->
+  <section class="slide" data-sec="agent">
+    <div class="head">
+      <div class="eyebrow agent caps r" style="--i:0"><span class="dot"></span>GENERATIVE AI VS AGENTIC AI  ·  3 MIN</div>
+      <h2 class="r" style="--i:1">Not Just Generating. <em class="s">Now Doing.</em></h2>
+      <p class="lede r" style="--i:2; font-size:30px">Both can use the same AI model. Their job is different.</p>
+    </div>
+    <div class="row grow">
+      <div class="col r" style="--i:3; width:780px; flex:none; gap:20px">
+        <div class="card" style="flex:1; padding:36px 40px">
+          <div class="label">GENERATIVE AI</div>
+          <div class="ag-title" style="margin-top:12px">Creates a response</div>
+          <p class="ag-body">You provide an input. The model produces text, images, audio or code.</p>
+        </div>
+        <div class="card float" style="flex:1; padding:36px 40px; border-color:color-mix(in srgb, var(--agent) 35%, white)">
+          <div class="label" style="color:var(--agent)">AGENTIC AI</div>
+          <div class="ag-title" style="margin-top:12px">Pursues a goal through steps</div>
+          <p class="ag-body">It can plan, use tools, inspect results and choose what to do next.</p>
+        </div>
+        <p style="font-size:21px; color:var(--ink-3); line-height:1.5; padding:0 8px">An agent may use generative AI. The action loop is what changes the experience.</p>
+      </div>
+      <div class="card mesh soft grain r" style="--i:4; flex:1; padding:0; display:flex; flex-direction:column">
+        <img src="assets/agents-gen-vs-agentic.png" alt="Illustration: chat bubbles and a generated image beside an agent robot with tools" style="flex:1; min-height:0; width:100%; object-fit:contain; padding:24px 40px 0">
+        <div class="card" style="margin:0 32px 32px; padding:24px 32px; border-radius:var(--r-md); box-shadow:var(--e1)">
+          <p class="ag-note">Agentic means designed to decide and act toward a goal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 · Evolution -->
+  <section class="slide" data-sec="agent">
+    <div class="head">
+      <div class="eyebrow agent caps r" style="--i:0"><span class="dot"></span>THE EVOLUTION OF AI  ·  2 MIN</div>
+      <h2 class="r" style="--i:1">How We <em class="s">Got Here</em></h2>
+      <p class="lede r" style="--i:2; font-size:30px">Four capability milestones that changed what AI systems can do.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:24px; flex:1; min-height:0">
+      <div class="card r" style="--i:3; padding:28px 32px"><img class="ag-icon" src="assets/agents-evo-1.png" alt="Chat bubbles icon"><div class="mono c-agent" style="font-size:22px; margin-top:12px">2022</div><div class="ag-title" style="font-size:30px; margin-top:6px">Conversational AI</div><p class="ag-body" style="font-size:21px">ChatGPT brought natural-language conversation to a broad audience.</p></div>
+      <div class="card r" style="--i:4; padding:28px 32px"><img class="ag-icon" src="assets/agents-evo-2.png" alt="Code, search and database icons"><div class="mono c-agent" style="font-size:22px; margin-top:12px">2023</div><div class="ag-title" style="font-size:30px; margin-top:6px">AI with tools</div><p class="ag-body" style="font-size:21px">Function calling let a model request an external software tool.</p></div>
+      <div class="card r" style="--i:5; padding:28px 32px"><img class="ag-icon" src="assets/agents-evo-3.png" alt="Checklist with cursor icon"><div class="mono c-agent" style="font-size:22px; margin-top:12px">2025</div><div class="ag-title" style="font-size:30px; margin-top:6px">Autonomous agents</div><p class="ag-body" style="font-size:21px">Computer-use agents carried out multi-step tasks in browsers.</p></div>
+      <div class="card r" style="--i:6; padding:28px 32px; border-color:color-mix(in srgb, var(--agent) 35%, white)"><img class="ag-icon" src="assets/agents-evo-4.png" alt="Agent robot orbited by tools"><div class="mono c-agent" style="font-size:22px; margin-top:12px">2026</div><div class="ag-title" style="font-size:30px; margin-top:6px">Agentic systems</div><p class="ag-body" style="font-size:21px">Systems increasingly coordinate tools, workflows and ongoing tasks.</p></div>
+    </div>
+    <div class="card mesh soft grain r" style="--i:7; padding:24px 36px; border-radius:var(--r-lg); margin-top:-16px">
+      <p class="ag-note">The capability shift: generating responses became taking actions toward a goal.</p>
+    </div>
+  </section>
+
+  <!-- 18 · Anatomy -->
+  <section class="slide" data-sec="agent">
+    <div class="head">
+      <div class="eyebrow agent caps r" style="--i:0"><span class="dot"></span>ANATOMY OF AN AGENT  ·  3 MIN</div>
+      <h2 class="r" style="--i:1">Meet <em class="s">the Agent</em></h2>
+      <p class="lede r" style="--i:2; font-size:30px">Five parts work as one system.</p>
+    </div>
+    <div class="row grow" style="align-items:stretch">
+      <div class="card r" style="--i:3; flex:1; padding:40px; display:flex; flex-direction:column; justify-content:space-around">
+        <div class="step"><span class="num agent">01</span><div><h4 style="font-size:30px">Brain (LLM)</h4><p style="font-size:22px">Interprets the task and helps decide what comes next.</p></div></div>
+        <div class="step"><span class="num agent">02</span><div><h4 style="font-size:30px">Instructions</h4><p style="font-size:22px">Set the role, goal, boundaries and expected behaviour.</p></div></div>
+        <div class="step"><span class="num agent">03</span><div><h4 style="font-size:30px">Tools</h4><p style="font-size:22px">Connect the agent to files, apps, browsers or other software.</p></div></div>
+      </div>
+      <div class="card mesh soft grain r" style="--i:4; width:540px; flex:none; padding:24px; display:grid; place-items:center">
+        <img src="assets/agents-anatomy.png" alt="Illustration: an agent robot connected to a brain, a document, tools, a database and a flowchart" style="width:100%; height:100%; object-fit:contain">
+      </div>
+      <div class="card r" style="--i:5; flex:1; padding:40px; display:flex; flex-direction:column; justify-content:space-around">
+        <div class="step"><span class="num agent">04</span><div><h4 style="font-size:30px">Memory</h4><p style="font-size:22px">Keeps relevant information available across steps.</p></div></div>
+        <div class="step"><span class="num agent">05</span><div><h4 style="font-size:30px">Planning &amp; reasoning</h4><p style="font-size:22px">Breaks the goal into steps and selects the next action.</p></div></div>
+      </div>
+    </div>
+    <div class="card inset r" style="--i:6; padding:22px 36px; border-radius:var(--r-lg); margin-top:-16px">
+      <p style="font-size:22px; color:var(--ink-2)"><b style="color:var(--ink); font-weight:600">LLM</b> means large language model: the model that understands and generates language.</p>
+    </div>
+  </section>
+
+  <!-- 19 · How an agent works -->
+  <section class="slide" data-sec="agent">
+    <div class="head">
+      <div class="eyebrow agent caps r" style="--i:0"><span class="dot"></span>HOW AN AGENT WORKS  ·  3 MIN</div>
+      <h2 class="r" style="--i:1">How an Agent <em class="s">Gets the Job Done</em></h2>
+      <p class="lede r" style="--i:2; font-size:30px">The result of one action can change the next decision.</p>
+    </div>
+    <div class="flow r" style="--i:3; margin-top:16px">
+      <svg viewBox="0 0 1728 380" aria-hidden="true">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#6B4EF0" stroke-width="1.6"/></marker></defs>
+        <g stroke="#6B4EF0" stroke-width="2.5">
+          <path d="M312 118 H348" marker-end="url(#ah)"/>
+          <path d="M668 118 H704" marker-end="url(#ah)"/>
+          <path d="M1024 118 H1060" marker-end="url(#ah)"/>
+          <path d="M1380 118 H1416" marker-end="url(#ah)"/>
+        </g>
+        <path d="M1576 248 C1576 356, 1440 360, 1040 360 S508 356, 508 256" stroke="#6B4EF0" stroke-width="2.5" stroke-dasharray="2 10" opacity=".7" marker-end="url(#ah)"/>
+      </svg>
+      <div class="node" style="left:0"><div class="ag-title">Perceive</div><p class="ag-body">Receive a request, input or event.</p></div>
+      <div class="node hi" style="left:356px"><div class="ag-title">Reason &amp; plan</div><p class="ag-body">Interpret the goal and choose a step.</p></div>
+      <div class="node" style="left:712px"><div class="ag-title">Act</div><p class="ag-body">Use a tool or perform an action.</p></div>
+      <div class="node" style="left:1068px"><div class="ag-title">Observe</div><p class="ag-body">Inspect the result or feedback.</p></div>
+      <div class="node" style="left:1424px"><div class="ag-title">Repeat or complete</div><p class="ag-body">Continue, change approach or return the result.</p></div>
+    </div>
+    <div class="row r" style="--i:4; align-items:center; margin-top:auto">
+      <div class="card mesh soft grain" style="flex:1; padding:24px 36px; border-radius:var(--r-lg)">
+        <p class="ag-note">Example: request received, choose research criteria, browse, check gaps, then search again or finish.</p>
+      </div>
+      <p style="width:300px; flex:none; font-size:21px; color:var(--ink-3); line-height:1.45">Some tasks finish after one pass.</p>
+    </div>
+  </section>
+
+  <!-- 20 · Watch an agent -->
+  <section class="slide" data-sec="agent">
+    <div class="head">
+      <div class="eyebrow agent caps r" style="--i:0"><span class="dot"></span>REAL WORKFLOW  ·  2 MIN</div>
+      <h2 class="r" style="--i:1">Watch an Agent <em class="s">at Work</em></h2>
+      <p class="lede r" style="--i:2; font-size:30px">A real example should make the connected steps visible.</p>
+    </div>
+    <div class="row grow">
+      <div class="card r" style="--i:3; width:640px; flex:none; padding:40px; display:flex; flex-direction:column">
+        <div class="label" style="margin-bottom:28px; color:var(--agent)">WHILE THE RECORDING PLAYS</div>
+        <div class="steps" style="gap:24px; flex:1">
+          <div class="step" style="align-items:center"><span class="num agent">01</span><h4 style="font-size:28px">What starts the workflow?</h4></div>
+          <div class="step" style="align-items:center"><span class="num agent">02</span><h4 style="font-size:28px">What goal is the agent pursuing?</h4></div>
+          <div class="step" style="align-items:center"><span class="num agent">03</span><h4 style="font-size:28px">Which steps or tools are visible?</h4></div>
+          <div class="step" style="align-items:center"><span class="num agent">04</span><h4 style="font-size:28px">What result does it produce?</h4></div>
+        </div>
+        <p style="font-size:21px; color:var(--ink-3)">Describe only what the recording confirms.</p>
+      </div>
+      <div class="card dashed-box r" style="--i:4; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; text-align:center">
+        <span class="ag-tag" style="position:absolute; top:32px; right:32px; background:var(--agent); color:#fff">MEDIA NEEDED</span>
+        <div style="width:112px; height:112px; border-radius:50%; background:#fff; border:1.5px solid var(--line); box-shadow:var(--e2); display:grid; place-items:center; font-size:40px; color:var(--agent); padding-left:6px">▶</div>
+        <div class="ag-title" style="font-size:32px; margin-top:12px">Presenter to insert Vita Studio workflow animation</div>
+        <p class="ag-body" style="margin:0">Keep the playback to about two minutes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 21 · Design possibilities -->
+  <section class="slide" data-sec="agent">
+    <div class="head">
+      <div class="eyebrow agent caps r" style="--i:0"><span class="dot"></span>DESIGN POSSIBILITIES  ·  2 MIN</div>
+      <h2 class="r" style="--i:1">What Would You Give an Agent <em class="s">to Do?</em></h2>
+      <p class="lede r" style="--i:2; font-size:30px">Each concept pursues a design goal through connected tools and feedback.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; flex:1; min-height:0">
+      <div class="card r" style="--i:3; padding:28px 36px; display:flex; flex-direction:column"><img class="ag-icon" src="assets/agents-poss-1.png" alt="Agent with magnifier and research windows"><div style="display:flex; gap:14px; align-items:baseline; margin-top:12px"><span class="mono c-agent" style="font-size:20px">01</span><div class="ag-title" style="font-size:30px">Research agent</div></div><p class="ag-body" style="font-size:21px; flex:1">Explores sources, compares competitors and compiles a structured research brief.</p><div><span class="ag-tag">Research and synthesis with external tools</span></div></div>
+      <div class="card r" style="--i:4; padding:28px 36px; display:flex; flex-direction:column"><img class="ag-icon" src="assets/agents-poss-2.png" alt="Agent with checklist and components"><div style="display:flex; gap:14px; align-items:baseline; margin-top:12px"><span class="mono c-agent" style="font-size:20px">02</span><div class="ag-title" style="font-size:30px">Design quality agent</div></div><p class="ag-body" style="font-size:21px; flex:1">Checks screens against design system rules, flags gaps and prepares review tasks.</p><div><span class="ag-tag">Rule checking and task creation</span></div></div>
+      <div class="card r" style="--i:5; padding:28px 36px; display:flex; flex-direction:column"><img class="ag-icon" src="assets/agents-poss-3.png" alt="Agent with flowchart and prototype screen"><div style="display:flex; gap:14px; align-items:baseline; margin-top:12px"><span class="mono c-agent" style="font-size:20px">03</span><div class="ag-title" style="font-size:30px">Prototype agent</div></div><p class="ag-body" style="font-size:21px; flex:1">Plans the user flow, uses connected tools, builds a prototype and improves it from feedback.</p><div><span class="ag-tag">Planning with iterative tool use</span></div></div>
+    </div>
+    <div class="card inset r" style="--i:6; padding:22px 36px; border-radius:var(--r-lg); margin-top:-16px">
+      <p style="font-size:22px; color:var(--ink-2)">These are buildable concepts. They still need suitable access, testing and designer oversight.</p>
+    </div>
+  </section>
+
+  <!-- 22 · Design loop challenge -->
+  <section class="slide" data-sec="agent" style="gap:32px">
+    <div class="head" style="gap:16px">
+      <div class="r" style="--i:0"><span class="ag-tag" style="height:40px">INTERACTIVE ACTIVITY  ·  15 MIN</span></div>
+      <h2 class="r" style="--i:1; font-size:72px">Design Loop Challenge — <em class="s">Make Your First AI Agent</em></h2>
+      <p class="lede r" style="--i:2; font-size:30px">Find a loop. Build an agent.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:20px; flex:1; min-height:0">
+      <div class="card r" style="--i:3; padding:24px 26px; border-radius:var(--r-lg); display:flex; flex-direction:column"><img class="ag-icon" style="height:200px" src="assets/agents-loop-1.png" alt="Infinity loop icon"><div style="display:flex; gap:10px; align-items:baseline; margin-top:10px"><span class="mono c-agent" style="font-size:18px">01</span><div class="ag-title" style="font-size:26px">Find a Loop</div></div><p class="ag-body" style="font-size:20px; flex:1">Choose a design task you repeat.</p><div><span class="chip" style="height:40px; font-size:18px">2 min</span></div></div>
+      <div class="card r" style="--i:4; padding:24px 26px; border-radius:var(--r-lg); display:flex; flex-direction:column"><img class="ag-icon" style="height:200px" src="assets/agents-loop-2.png" alt="Flowchart icon"><div style="display:flex; gap:10px; align-items:baseline; margin-top:10px"><span class="mono c-agent" style="font-size:18px">02</span><div class="ag-title" style="font-size:26px">Map the Workflow</div></div><p class="ag-body" style="font-size:20px; flex:1">Mark the trigger, input, steps and output.</p><div><span class="chip" style="height:40px; font-size:18px">3 min</span></div></div>
+      <div class="card r" style="--i:5; padding:24px 26px; border-radius:var(--r-lg); display:flex; flex-direction:column"><img class="ag-icon" style="height:200px" src="assets/agents-loop-3.png" alt="Agent robot with brain icon"><div style="display:flex; gap:10px; align-items:baseline; margin-top:10px"><span class="mono c-agent" style="font-size:18px">03</span><div class="ag-title" style="font-size:26px">Build the Agent</div></div><p class="ag-body" style="font-size:20px; flex:1">Set the role, goal and instructions.</p><div><span class="chip" style="height:40px; font-size:18px">5 min</span></div></div>
+      <div class="card r" style="--i:6; padding:24px 26px; border-radius:var(--r-lg); display:flex; flex-direction:column"><img class="ag-icon" style="height:200px" src="assets/agents-loop-4.png" alt="Stacked layers with tools icon"><div style="display:flex; gap:10px; align-items:baseline; margin-top:10px"><span class="mono c-agent" style="font-size:18px">04</span><div class="ag-title" style="font-size:26px">Add a Skill</div></div><p class="ag-body" style="font-size:20px; flex:1">Give it a reusable task procedure.</p><div><span class="chip" style="height:40px; font-size:18px">3 min</span></div></div>
+      <div class="card r" style="--i:7; padding:24px 26px; border-radius:var(--r-lg); display:flex; flex-direction:column"><img class="ag-icon" style="height:200px" src="assets/agents-loop-5.png" alt="Play button with checkmark icon"><div style="display:flex; gap:10px; align-items:baseline; margin-top:10px"><span class="mono c-agent" style="font-size:18px">05</span><div class="ag-title" style="font-size:26px">Run &amp; Review</div></div><p class="ag-body" style="font-size:20px; flex:1">Test the output and add human judgement.</p><div><span class="chip" style="height:40px; font-size:18px">2 min</span></div></div>
+    </div>
+    <div class="row r" style="--i:8; gap:20px">
+      <div class="card inset" style="flex:1; padding:22px 32px; border-radius:var(--r-lg); display:grid; grid-template-columns:auto 1fr; gap:8px 24px; align-items:baseline">
+        <span class="label" style="color:var(--agent)">TOOL</span><span style="font-size:21px">What the agent can access or operate.</span>
+        <span class="label" style="color:var(--agent)">SKILL</span><span style="font-size:21px">Reusable instructions for how to do the task.</span>
+      </div>
+      <div class="card" style="flex:1.3; padding:22px 32px; border-radius:var(--r-lg); background:var(--agent); border-color:var(--agent); color:#fff; box-shadow:0 12px 32px rgba(107,78,240,.22)">
+        <div class="label" style="color:rgba(255,255,255,.75)">SUCCESS CONDITION</div>
+        <p style="font-size:22px; font-weight:500; margin-top:6px; line-height:1.45">A clear input, the agreed steps and a useful output a designer can review.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="progress" id="progress"></div>
+</div>
+</div>
+
+<div class="hud" role="toolbar" aria-label="Slide controls">
+  <button class="ctl" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <span class="count" id="count">1 / 15</span>
+  <button class="ctl" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="ctl" id="fs" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const navPills = [...document.querySelectorAll('.nav [data-sec]')];
+  const count = document.getElementById('count');
+  const progress = document.getElementById('progress');
+  let cur = 0, step = 0;
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  function setVideos(slide, on) {
+    slide.querySelectorAll('video').forEach(v => {
+      const card = v.closest('.video-card');
+      if (on) { v.currentTime = 0; const p = v.play(); if (p) p.catch(() => card.classList.add('is-paused')); card.classList.remove('is-paused'); }
+      else { v.pause(); }
+    });
+  }
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('is-active', i === cur));
+    const s = slides[cur];
+    s.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('is-shown', +el.dataset.step <= step));
+    const sec = s.dataset.sec;
+    navPills.forEach(p => p.classList.toggle('is-on', p.dataset.sec === sec));
+    count.textContent = `${cur + 1} / ${slides.length}`;
+    progress.style.transform = `scaleX(${(cur + 1) / slides.length})`;
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+
+  function go(i, st = 0) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (i !== cur) { setVideos(slides[cur], false); cur = i; step = st; render(); setVideos(slides[cur], true); }
+    else { step = st; render(); }
+  }
+  const maxStep = () => +(slides[cur].dataset.steps || 0);
+  function next() { if (step < maxStep()) { step++; render(); } else go(cur + 1); }
+  function prev() { if (step > 0) { step--; render(); } else if (cur > 0) { const p = cur - 1; go(p, +(slides[p].dataset.steps || 0)); } }
+
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { if (e.key === 'Enter' && e.target.closest('button,.video-card')) return; e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.getElementById('fs').onclick = toggleFs;
+  function toggleFs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+
+  document.querySelectorAll('.video-card').forEach(card => {
+    const v = card.querySelector('video');
+    const toggle = () => { if (v.paused) { v.play(); card.classList.remove('is-paused'); } else { v.pause(); card.classList.add('is-paused'); } };
+    card.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+    card.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); toggle(); } });
+    v.addEventListener('ended', () => card.classList.add('is-paused'));
+  });
+
+  const start = parseInt(location.hash.slice(1), 10);
+  cur = (start >= 1 && start <= slides.length) ? start - 1 : 0;
+  render(); setVideos(slides[cur], true);
+})();
+</script>
+</body>
+</html>

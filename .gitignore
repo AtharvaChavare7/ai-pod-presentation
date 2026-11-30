@@ -1,0 +1,13 @@
+# Python environment and render outputs (regenerate with video-code/*.py)
+video-code/.venv/
+video-code/out/
+__pycache__/
+*.pyc
+
+# Third-party style reference, not ours to publish
+Daniel Destefanis - Portfolio.svg
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
