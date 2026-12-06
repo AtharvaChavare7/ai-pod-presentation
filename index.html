@@ -249,10 +249,10 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
   <nav class="nav" aria-label="Sections">
     <button class="pill" data-go="0">AI Pod <span class="muted">· Design session</span></button>
     <div class="nav-group">
-      <button class="pill brief" data-go="3" data-sec="brief"><span class="dot"></span>The brief</button>
-      <button class="pill play" data-go="6" data-sec="play"><span class="dot"></span>The playbook</button>
-      <button class="pill badge" data-go="9" data-sec="badge"><span class="dot"></span>The badge</button>
-      <button class="pill agent" data-go="15" data-sec="agent"><span class="dot"></span>Agents</button>
+      <button class="pill brief" data-go="3" data-sec="brief"><span class="dot"></span>.md files</button>
+      <button class="pill play" data-go="6" data-sec="play"><span class="dot"></span>Skills</button>
+      <button class="pill badge" data-go="9" data-sec="badge"><span class="dot"></span>MCP</button>
+      <button class="pill agent" data-go="16" data-sec="agent"><span class="dot"></span>Agents</button>
     </div>
   </nav>
 
@@ -261,7 +261,7 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
     <div class="row grow" style="gap:48px">
       <div class="col" style="flex:1; justify-content:center; gap:40px; padding-right:16px">
         <h1 class="r" style="--i:1">Your AI intern <em class="s">just started.</em></h1>
-        <p class="lede r" style="--i:2; max-width:760px">Let’s onboard it: <b class="c-brief" style="font-weight:600">Markdown</b>, <b class="c-play" style="font-weight:600">Skills</b> and <b class="c-badge" style="font-weight:600">MCP</b> for designers.</p>
+        <p class="lede r" style="--i:2; max-width:760px">Three things that help it do great work: <b class="c-brief" style="font-weight:600">.md files</b>, <b class="c-play" style="font-weight:600">Skills</b> and <b class="c-badge" style="font-weight:600">MCP</b>.</p>
         <div class="r" style="--i:3; display:flex; gap:12px; align-items:center">
           <span class="pill" style="height:64px; padding:0 30px; font-size:24px">Join the poll: [poll link]</span>
           <span class="pill" style="width:64px; height:64px; padding:0; justify-content:center"><svg width="26" height="26" style="stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><use href="#i-arrow"/></svg></span>
@@ -270,7 +270,7 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
       <div class="card mesh grain r" style="--i:2; width:840px; flex:none; padding:0">
         <img src="assets/cover.png" alt="An abstract figure with an AI badge, surrounded by three icons: a document, a book and a plug" style="position:absolute; inset:0; margin:auto; width:720px; height:720px; top:-60px">
         <div class="glass" style="position:absolute; left:32px; right:32px; bottom:32px; padding:28px 32px; display:flex; justify-content:space-between; align-items:flex-end">
-          <div style="font-size:30px; line-height:1.35; font-weight:500; letter-spacing:-.01em">Brief it. Teach it.<br>Connect it.</div>
+          <div style="font-size:30px; line-height:1.35; font-weight:500; letter-spacing:-.01em">Tell it. Teach it.<br>Connect it.</div>
           <div style="font-size:20px; opacity:.9">.md · Skill · MCP</div>
         </div>
       </div>
@@ -316,77 +316,93 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
       <div class="col grow" style="gap:20px">
         <div class="card r" style="--i:3; flex:1; display:flex; align-items:center; gap:32px; padding:32px 40px">
           <span class="tile brief"><svg><use href="#i-doc"/></svg></span>
-          <div><div style="font-size:42px; font-weight:600; letter-spacing:-.025em">The brief</div><div style="font-size:26px; color:var(--ink-2); margin-top:4px">Who we are · <span class="c-brief">.md file</span></div></div>
+          <div><div style="font-size:42px; font-weight:600; letter-spacing:-.025em" class="c-brief">.md file</div><div style="font-size:28px; color:var(--ink-2); margin-top:4px">Tells it who we are</div></div>
         </div>
         <div class="card r" style="--i:4; flex:1; display:flex; align-items:center; gap:32px; padding:32px 40px">
           <span class="tile play"><svg><use href="#i-book"/></svg></span>
-          <div><div style="font-size:42px; font-weight:600; letter-spacing:-.025em">The playbook</div><div style="font-size:26px; color:var(--ink-2); margin-top:4px">How we do things · <span class="c-play">Skill</span></div></div>
+          <div><div style="font-size:42px; font-weight:600; letter-spacing:-.025em" class="c-play">Skill</div><div style="font-size:28px; color:var(--ink-2); margin-top:4px">Teaches it how to do a task</div></div>
         </div>
         <div class="card r" style="--i:5; flex:1; display:flex; align-items:center; gap:32px; padding:32px 40px">
           <span class="tile badge"><svg><use href="#i-plug"/></svg></span>
-          <div><div style="font-size:42px; font-weight:600; letter-spacing:-.025em">The access badge</div><div style="font-size:26px; color:var(--ink-2); margin-top:4px">Reach our tools · <span class="c-badge">MCP</span></div></div>
+          <div><div style="font-size:42px; font-weight:600; letter-spacing:-.025em" class="c-badge">MCP</div><div style="font-size:28px; color:var(--ink-2); margin-top:4px">Connects it to our tools</div></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 04 · Markdown -->
+  <!-- 04 · What is an .md file -->
   <section class="slide" data-sec="brief">
     <div class="head">
-      <div class="eyebrow brief r" style="--i:0"><span class="dot"></span>1 · The brief</div>
-      <h2 class="r" style="--i:1">Markdown: plain text, <em class="s">with structure.</em></h2>
+      <div class="eyebrow brief r" style="--i:0"><span class="dot"></span>1 · .md files</div>
+      <h2 class="r" style="--i:1">An .md file is a note <em class="s">for the AI.</em></h2>
+      <p class="lede r" style="--i:2; max-width:1400px">A plain text file, written in simple words. The AI reads it before it starts, so it already knows how you work.</p>
     </div>
-    <div class="row grow">
-      <div class="video-card r" style="--i:2; height:100%; aspect-ratio:16/9" tabindex="0" role="button" aria-label="Play or pause video">
-        <video src="videos/02-markdown-in-30s.mp4" poster="assets/v2_still.png" muted playsinline preload="auto" aria-label="Video: Markdown typed on the left renders as a formatted brief on the right"></video>
-        <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
+    <div class="row grow" style="align-items:stretch; gap:0">
+      <div class="card float r" style="--i:3; flex:1; padding:0; display:flex; flex-direction:column">
+        <div style="display:flex; align-items:center; gap:10px; padding:22px 32px; border-bottom:1.5px solid var(--line)">
+          <i style="width:12px; height:12px; border-radius:50%; background:var(--line-2)"></i><i style="width:12px; height:12px; border-radius:50%; background:var(--line-2)"></i><i style="width:12px; height:12px; border-radius:50%; background:var(--line-2)"></i>
+          <span class="mono c-brief" style="margin-left:14px; font-size:22px; font-weight:600">our-team.md</span>
+        </div>
+        <div style="padding:32px 48px; font-size:30px; line-height:1.7; flex:1; display:flex; flex-direction:column; justify-content:center">
+          <div style="font-size:34px; font-weight:600; letter-spacing:-.02em; margin-bottom:12px">How our team designs</div>
+          <div style="color:var(--ink-2)">Our main colour is blue.<br>We use the font Geist.<br>Keep the tone friendly and short.<br>Never use pure black.</div>
+        </div>
       </div>
-      <div class="card r" style="--i:3; flex:1; padding:40px">
-        <div class="label" style="margin-bottom:20px">The five symbols</div>
-        <div style="display:grid; grid-template-columns:auto 1fr; gap:0 28px; font-size:28px; align-items:center">
-          <span class="mono c-brief" style="font-weight:600; padding:16px 0; border-bottom:1.5px solid var(--line)">#</span><span style="padding:16px 0; border-bottom:1.5px solid var(--line)">Heading</span>
-          <span class="mono c-brief" style="font-weight:600; padding:16px 0; border-bottom:1.5px solid var(--line)">##</span><span style="padding:16px 0; border-bottom:1.5px solid var(--line)">Subheading</span>
-          <span class="mono c-brief" style="font-weight:600; padding:16px 0; border-bottom:1.5px solid var(--line)">-</span><span style="padding:16px 0; border-bottom:1.5px solid var(--line)">List item</span>
-          <span class="mono c-brief" style="font-weight:600; padding:16px 0; border-bottom:1.5px solid var(--line)">**word**</span><span style="padding:16px 0; border-bottom:1.5px solid var(--line); font-weight:600">Bold</span>
-          <span class="mono c-brief" style="font-weight:600; padding:16px 0">[text](url)</span><span style="padding:16px 0; text-decoration:underline; text-underline-offset:5px">Link</span>
+      <div class="r" style="--i:4; width:120px; flex:none; display:grid; place-items:center">
+        <svg width="56" height="56" style="stroke:var(--ink-3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><use href="#i-arrow"/></svg>
+      </div>
+      <div class="col r" style="--i:5; width:720px; flex:none; gap:20px">
+        <div class="card" style="flex:1; display:flex; gap:28px; align-items:center; padding:32px 40px">
+          <span class="num brief">1</span>
+          <div><div style="font-size:34px; font-weight:600; letter-spacing:-.02em">You write it once</div><div style="font-size:24px; color:var(--ink-2); margin-top:4px">In any notes app. The name ends in <span class="mono c-brief">.md</span></div></div>
+        </div>
+        <div class="card" style="flex:1; display:flex; gap:28px; align-items:center; padding:32px 40px">
+          <span class="num brief">2</span>
+          <div><div style="font-size:34px; font-weight:600; letter-spacing:-.02em">The AI reads it first</div><div style="font-size:24px; color:var(--ink-2); margin-top:4px">Every time, before every task</div></div>
+        </div>
+        <div class="card" style="flex:1; display:flex; gap:28px; align-items:center; padding:32px 40px; border-color:color-mix(in srgb, var(--brief) 35%, white)">
+          <span class="num brief">3</span>
+          <div><div style="font-size:34px; font-weight:600; letter-spacing:-.02em">The work follows your rules</div><div style="font-size:24px; color:var(--ink-2); margin-top:4px">No repeating yourself in every prompt</div></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 05 · Files the AI reads -->
+  <!-- 05 · DESIGN.md -->
   <section class="slide" data-sec="brief">
     <div class="head">
-      <div class="eyebrow brief r" style="--i:0"><span class="dot"></span>1 · The brief</div>
-      <h2 class="r" style="--i:1">Files the AI reads <em class="s">before it starts.</em></h2>
-      <p class="lede r" style="--i:2; font-size:30px">Humans can read them. Machines can read them. You write them once.</p>
+      <div class="eyebrow brief r" style="--i:0"><span class="dot"></span>1 · .md files</div>
+      <h2 class="r" style="--i:1">For designers, <em class="s">it’s DESIGN.md.</em></h2>
+      <p class="lede r" style="--i:2">Your colours, fonts, tone, and what to never do. All in one file.</p>
     </div>
     <div class="row grow">
-      <div style="flex:1; display:grid; grid-template-columns:1fr 1fr; gap:24px">
-        <div class="card r" style="--i:3; padding:36px"><div class="mono" style="font-size:28px; font-weight:600">README.md</div><p style="font-size:24px; line-height:1.5; color:var(--ink-2); margin-top:12px">For people. The human intro to a project.</p></div>
-        <div class="card r" style="--i:4; padding:36px; border-color:color-mix(in srgb, var(--brief) 30%, white)"><div class="mono c-brief" style="font-size:28px; font-weight:600">CLAUDE.md</div><p style="font-size:24px; line-height:1.5; color:var(--ink-2); margin-top:12px">Claude’s project brief, loaded every session.</p></div>
-        <div class="card r" style="--i:5; padding:36px"><div class="mono" style="font-size:28px; font-weight:600">AGENTS.md</div><p style="font-size:24px; line-height:1.5; color:var(--ink-2); margin-top:12px">The same idea, shared by Cursor, Codex and Copilot.</p></div>
-        <div class="card r" style="--i:6; padding:36px; border-color:color-mix(in srgb, var(--brief) 30%, white)"><div class="mono c-brief" style="font-size:28px; font-weight:600">DESIGN.md</div><p style="font-size:24px; line-height:1.5; color:var(--ink-2); margin-top:12px">Your visual identity, written for AI. An open spec from Google Stitch.</p></div>
-      </div>
-      <div class="code r" style="--i:5; width:720px; flex:none; font-size:23px; line-height:1.7"><div class="bar"><i></i><i></i><i></i></div><span class="k">#</span> DESIGN.md <span class="c">— Acme</span>
+      <div class="code r" style="--i:3; flex:1; font-size:27px; line-height:1.7"><div class="bar"><i></i><i></i><i></i></div><span class="k">#</span> DESIGN.md <span class="c">— Acme</span>
 <span class="k">##</span> Colour
 <span class="k">-</span> primary: #5AA9FF
-<span class="k">-</span> surface: #1C1C20 · text: #F5F5F7
+<span class="k">-</span> text: #1C1C20 on white
 <span class="k">##</span> Type
-<span class="k">-</span> Inter · 24 / 32 / 44 / 72 / 120
-<span class="k">-</span> spacing unit: 8px
+<span class="k">-</span> Inter · spacing unit 8px
 <span class="k">##</span> Tone
 <span class="k">-</span> warm, direct, no jargon
 <span class="k">##</span> Never
-<span class="k">-</span> use pure black (#000)
-<span class="k">-</span> use more than two accents</div>
+<span class="k">-</span> use pure black (#000)</div>
+      <div class="col r" style="--i:4; width:720px; flex:none; gap:20px">
+        <div class="card" style="flex:1; padding:40px; display:flex; flex-direction:column; justify-content:center">
+          <div style="font-size:36px; font-weight:600; letter-spacing:-.02em">Any AI tool can read it</div>
+          <div class="chips" style="margin-top:22px"><span class="chip">Claude</span><span class="chip">Cursor</span><span class="chip">Copilot</span><span class="chip">Stitch</span></div>
+        </div>
+        <div class="card inset" style="padding:36px 40px">
+          <div class="label">Other names you’ll see</div>
+          <p style="font-size:26px; margin-top:12px; line-height:1.5"><span class="mono" style="font-weight:600">CLAUDE.md</span> · <span class="mono" style="font-weight:600">AGENTS.md</span><br><span style="color:var(--ink-2)">Same idea: a text file the AI reads first.</span></p>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- 06 · Live: write ours -->
   <section class="slide" data-sec="brief">
     <div class="head">
-      <div class="eyebrow brief r" style="--i:0"><span class="dot"></span>1 · The brief <span class="live">Live</span></div>
+      <div class="eyebrow brief r" style="--i:0"><span class="dot"></span>1 · .md files <span class="live">Live</span></div>
       <h2 class="r" style="--i:1">Let’s write ours <em class="s">in two minutes.</em></h2>
     </div>
     <div class="row grow">
@@ -416,53 +432,52 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
     </div>
   </section>
 
-  <!-- 07 · Brief vs playbook -->
+  <!-- 07 · What is a SKILL.md file -->
   <section class="slide" data-sec="play">
     <div class="head">
-      <div class="eyebrow play r" style="--i:0"><span class="dot"></span>2 · The playbook</div>
-      <h2 class="r" style="--i:1">A brief is always read.<br><em class="s">A playbook opens only when needed.</em></h2>
+      <div class="eyebrow play r" style="--i:0"><span class="dot"></span>2 · Skills</div>
+      <h2 class="r" style="--i:1">A SKILL.md file is <em class="s">a recipe for one task.</em></h2>
+      <p class="lede r" style="--i:2; max-width:1400px">Step-by-step instructions the AI follows whenever that task comes up.</p>
     </div>
     <div class="row grow">
-      <div class="col r" style="--i:2; width:520px; flex:none; gap:20px">
-        <div class="card" style="flex:1; display:flex; gap:24px; align-items:center; padding:32px">
-          <span class="tile sm brief"><svg><use href="#i-doc"/></svg></span>
-          <div><div style="font-size:34px; font-weight:600; letter-spacing:-.02em">Brief</div><div style="font-size:23px; color:var(--ink-2); margin-top:4px; line-height:1.45">Always read. Who we are.</div></div>
+      <div class="card float r" style="--i:3; flex:1; padding:0; display:flex; flex-direction:column">
+        <div style="display:flex; align-items:center; gap:10px; padding:22px 32px; border-bottom:1.5px solid var(--line)">
+          <i style="width:12px; height:12px; border-radius:50%; background:var(--line-2)"></i><i style="width:12px; height:12px; border-radius:50%; background:var(--line-2)"></i><i style="width:12px; height:12px; border-radius:50%; background:var(--line-2)"></i>
+          <span class="mono c-play" style="margin-left:14px; font-size:22px; font-weight:600">SKILL.md</span>
         </div>
-        <div class="card" style="flex:1; display:flex; gap:24px; align-items:center; padding:32px; border-color:color-mix(in srgb, var(--play) 35%, white)">
-          <span class="tile sm play"><svg><use href="#i-book"/></svg></span>
-          <div><div style="font-size:34px; font-weight:600; letter-spacing:-.02em">Playbook</div><div style="font-size:23px; color:var(--ink-2); margin-top:4px; line-height:1.45">Opened when needed. How to do one task.</div></div>
+        <div style="padding:28px 40px; display:flex; flex-direction:column; gap:20px; flex:1">
+          <div style="background:var(--play-t); border-radius:24px; padding:22px 28px">
+            <div class="label" style="color:#B44A0C">Top: when to use it</div>
+            <div style="font-size:27px; line-height:1.5; margin-top:8px"><b style="font-weight:600">Design critique</b><br><span style="color:var(--ink-2)">Use when someone asks for feedback on a screen.</span></div>
+          </div>
+          <div style="background:var(--inset); border-radius:24px; padding:22px 28px; flex:1">
+            <div class="label">Below: the steps</div>
+            <div style="font-size:27px; line-height:1.6; margin-top:8px">1. Check the hierarchy first<br>2. Check spacing on the 8px grid<br>3. List 3 fixes, most important first</div>
+          </div>
         </div>
       </div>
-      <div class="card inset r" style="--i:3; flex:1; padding:40px; display:flex; flex-direction:column; justify-content:space-between">
-        <div>
-          <div class="label" style="margin-bottom:20px">A skill is a folder</div>
-          <div class="mono" style="font-size:28px; line-height:1.8; white-space:pre"><span style="font-weight:600">design-critique/</span>
-<span style="color:var(--ink-3)">├─</span> <span class="c-play" style="font-weight:600">SKILL.md</span>
-<span style="color:var(--ink-3)">├─</span> checklist.md
-<span style="color:var(--ink-3)">└─</span> examples/</div>
+      <div class="col r" style="--i:4; width:760px; flex:none; gap:20px">
+        <div class="card" style="flex:1; padding:40px; display:flex; flex-direction:column; justify-content:center">
+          <div class="label" style="margin-bottom:28px">How it works</div>
+          <div class="steps" style="gap:30px">
+            <div class="step"><span class="num play">1</span><div><h4 style="font-size:30px">The AI only reads the top</h4><p style="font-size:23px">of every skill you have.</p></div></div>
+            <div class="step"><span class="num play">2</span><div><h4 style="font-size:30px">You ask for something</h4><p style="font-size:23px">“Critique this screen.” It matches.</p></div></div>
+            <div class="step"><span class="num play">3</span><div><h4 style="font-size:30px">It follows the steps</h4><p style="font-size:23px">Same order, every time.</p></div></div>
+          </div>
         </div>
-        <p style="font-size:24px; color:var(--ink-2); line-height:1.5">Only <span class="mono c-play" style="font-weight:600">SKILL.md</span> is required. The rest is optional.</p>
+        <div class="card inset" style="padding:28px 40px; font-size:24px; line-height:1.55">
+          <span class="c-brief" style="font-weight:600">.md file:</span> read every time.<br>
+          <span class="c-play" style="font-weight:600">SKILL.md:</span> opened only when its task comes up.
+        </div>
       </div>
-      <div class="code r" style="--i:4; width:600px; flex:none; font-size:23px; line-height:1.7; padding:36px"><span class="label" style="font-family:var(--sans); font-size:16px">When to use it</span>
-<span class="c">---</span>
-<span class="kp">name:</span> design-critique
-<span class="kp">description:</span> Use when
-  reviewing a mockup for
-  hierarchy and spacing.
-<span class="c">---</span>
-<span class="label" style="font-family:var(--sans); font-size:16px">How to do it</span>
-<span class="kp">#</span> Design critique
-1. Check hierarchy first
-2. Spacing on the 8px grid
-3. List 3 fixes, top first</div>
     </div>
   </section>
 
   <!-- 08 · Skill shelf video -->
   <section class="slide" data-sec="play">
     <div class="head">
-      <div class="eyebrow play r" style="--i:0"><span class="dot"></span>2 · The playbook</div>
-      <h2 class="r" style="--i:1">It reads every label, <em class="s">then opens one.</em></h2>
+      <div class="eyebrow play r" style="--i:0"><span class="dot"></span>2 · Skills</div>
+      <h2 class="r" style="--i:1">It checks every skill, <em class="s">then opens one.</em></h2>
     </div>
     <div class="row grow">
       <div class="video-card r" style="--i:2; height:100%" tabindex="0" role="button" aria-label="Play or pause video">
@@ -470,18 +485,14 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
         <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
       </div>
       <div class="col grow">
-        <div class="card r" style="--i:3; padding:36px">
-          <div class="label" style="margin-bottom:20px">An open format. Works in</div>
-          <div class="chips">
-            <span class="chip play">Claude</span><span class="chip play">Cursor</span><span class="chip play">GitHub Copilot</span>
-            <span class="chip play">Codex</span><span class="chip play">Gemini CLI</span><span class="chip play">VS Code</span>
+        <div class="card r" style="--i:3; flex:1; padding:40px">
+          <div class="label" style="margin-bottom:24px">Ideas for your first skill</div>
+          <div class="col" style="gap:18px; font-size:28px">
+            <span>Design critique</span><span>UX copy review</span><span>Accessibility check</span><span>Handoff spec</span>
           </div>
         </div>
-        <div class="card r" style="--i:4; flex:1; padding:36px">
-          <div class="label" style="margin-bottom:20px">Skills to try first</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px 24px; font-size:25px">
-            <span>Design critique</span><span>UX copy review</span><span>Accessibility check</span><span>Handoff spec</span><span>Research synthesis</span><span>Component naming</span>
-          </div>
+        <div class="card inset r" style="--i:4; padding:28px 36px">
+          <p style="font-size:23px; line-height:1.5; color:var(--ink-2)">Works in Claude, Cursor, Copilot, Codex and Gemini.</p>
         </div>
       </div>
     </div>
@@ -490,13 +501,13 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
   <!-- 09 · Live demo skill -->
   <section class="slide" data-sec="play">
     <div class="head">
-      <div class="eyebrow play r" style="--i:0"><span class="dot"></span>2 · The playbook <span class="live">Live demo</span></div>
+      <div class="eyebrow play r" style="--i:0"><span class="dot"></span>2 · Skills <span class="live">Live demo</span></div>
       <h2 class="r" style="--i:1">Watch a skill do <em class="s">the boring part.</em></h2>
     </div>
     <div class="row grow">
       <div class="card r" style="--i:2; flex:1; padding:48px; display:flex; flex-direction:column; justify-content:center">
         <div class="steps" style="gap:44px">
-          <div class="step"><span class="num play">1</span><div><h4>Show the SKILL.md</h4><p>Ten seconds. Point at the description line.</p></div></div>
+          <div class="step"><span class="num play">1</span><div><h4>Show the SKILL.md</h4><p>Ten seconds. Point at the “use when” line.</p></div></div>
           <div class="step"><span class="num play">2</span><div><h4>Drop in a real screen</h4><p>“Critique this checkout screen.” No other instructions.</p></div></div>
           <div class="step"><span class="num play">3</span><div><h4>Show it followed the steps</h4><p>Hierarchy, then spacing, then three fixes. In order.</p></div></div>
         </div>
@@ -516,40 +527,63 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
     </div>
   </section>
 
-  <!-- 10 · MCP video -->
+  <!-- 10 · What is MCP -->
   <section class="slide" data-sec="badge">
     <div class="head">
-      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · The access badge</div>
-      <h2 class="r" style="--i:1">MCP: one plug between AI <em class="s">and your tools.</em></h2>
+      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · MCP</div>
+      <h2 class="r" style="--i:1">MCP lets AI <em class="s">use your tools.</em></h2>
+      <p class="lede r" style="--i:2; max-width:1500px">Normally the AI only sees what you paste into the chat. MCP lets it open tools like Figma, Jira or Notion and look things up itself.</p>
+    </div>
+    <div class="row grow">
+      <div class="card inset r" style="--i:3; flex:1; padding:44px; display:flex; flex-direction:column; justify-content:space-between">
+        <div class="label">Without MCP</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:20px; font-size:28px; font-weight:600">
+          <span class="chip" style="background:#fff; height:64px; font-size:26px">You</span>
+          <span style="color:var(--ink-3); font-weight:500; font-size:22px; text-align:center; line-height:1.3">copy, paste,<br>screenshot →</span>
+          <span class="chip" style="background:#fff; height:64px; font-size:26px">AI</span>
+        </div>
+        <p style="font-size:26px; line-height:1.45; color:var(--ink-2)">You do the fetching.<br>The AI sees a picture, not the real file.</p>
+      </div>
+      <div class="card float r" style="--i:4; flex:1; padding:44px; display:flex; flex-direction:column; justify-content:space-between; border-color:color-mix(in srgb, var(--badge) 35%, white)">
+        <div class="label c-badge">With MCP</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:20px">
+          <span class="chip" style="height:64px; font-size:26px">You ask</span>
+          <span style="color:var(--ink-3); font-size:26px">→</span>
+          <span class="chip" style="height:64px; font-size:26px">AI</span>
+          <span class="c-badge" style="font-size:26px">⇄</span>
+          <span class="chip" style="height:64px; font-size:26px; background:var(--badge-t); color:#0A7458">Figma</span>
+        </div>
+        <p style="font-size:26px; line-height:1.45">The AI opens the real file itself.<br><span style="color:var(--ink-2)">Layers, colours, spacing, all of it.</span></p>
+      </div>
+    </div>
+    <div class="callout r" style="--i:5; font-size:28px"><span class="tile sm badge"><svg><use href="#i-plug"/></svg></span><span>Think of it like <b>USB-C</b>: one standard plug, so any AI app can connect to any tool.</span></div>
+  </section>
+
+  <!-- 11 · How MCP works -->
+  <section class="slide" data-sec="badge">
+    <div class="head">
+      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · MCP</div>
+      <h2 class="r" style="--i:1">How it works, <em class="s">in three steps.</em></h2>
     </div>
     <div class="row grow">
       <div class="video-card r" style="--i:2; height:100%" tabindex="0" role="button" aria-label="Play or pause video">
         <video src="videos/04-mcp-one-plug.mp4" poster="assets/v4_still.png" muted playsinline preload="auto" aria-label="Video: tangled custom connections are replaced by one MCP plug to every tool"></video>
         <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
       </div>
-      <div class="col grow">
-        <div class="card inset r" style="--i:3; padding:36px">
-          <div class="label">Life before MCP</div>
-          <div style="font-size:34px; font-weight:600; letter-spacing:-.02em; margin-top:12px; line-height:1.25; color:var(--ink-2)">Copy. Paste. Screenshot. Explain. Repeat.</div>
-        </div>
-        <div class="card r" style="--i:4; flex:1; padding:36px; display:flex; flex-direction:column">
-          <div class="label" style="margin-bottom:20px">How it works</div>
-          <div class="col" style="gap:0; flex:1; justify-content:space-between">
-            <div><div style="font-size:30px; font-weight:600">AI app</div><div style="font-size:22px; color:var(--ink-2)">Claude, Cursor</div></div>
-            <div class="mono c-badge" style="font-size:20px">↕ two-way</div>
-            <div><div style="font-size:30px; font-weight:600" class="c-badge">MCP server</div><div style="font-size:22px; color:var(--ink-2)">Figma’s connector</div></div>
-            <div class="mono c-badge" style="font-size:20px">↕ two-way</div>
-            <div><div style="font-size:30px; font-weight:600">Your tool</div><div style="font-size:22px; color:var(--ink-2)">a Figma file</div></div>
-          </div>
+      <div class="card r" style="--i:3; flex:1; padding:44px; display:flex; flex-direction:column; justify-content:center">
+        <div class="steps" style="gap:40px">
+          <div class="step"><span class="num badge">1</span><div><h4 style="font-size:32px">Connect a tool, once</h4><p style="font-size:24px">Turn on Figma’s connector in Claude or Cursor.</p></div></div>
+          <div class="step"><span class="num badge">2</span><div><h4 style="font-size:32px">Ask in plain words</h4><p style="font-size:24px">“Build this frame with our colours.”</p></div></div>
+          <div class="step"><span class="num badge">3</span><div><h4 style="font-size:32px">The AI does the rest</h4><p style="font-size:24px">It reads the real file through MCP, then answers.</p></div></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 11 · Figma as input -->
+  <!-- 12 · Figma as input -->
   <section class="slide" data-sec="badge">
     <div class="head">
-      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · The access badge</div>
+      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · MCP</div>
       <h2 class="r" style="--i:1">Your Figma file is <em class="s">now an input.</em></h2>
     </div>
     <div class="row grow">
@@ -574,18 +608,17 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
             <div style="display:flex; gap:16px; align-items:center"><svg width="28" height="28" style="stroke:var(--badge);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg>Use components</div>
             <div style="display:flex; gap:16px; align-items:center"><svg width="28" height="28" style="stroke:var(--badge);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg>Variables, not raw hex</div>
             <div style="display:flex; gap:16px; align-items:center"><svg width="28" height="28" style="stroke:var(--badge);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg>Auto-layout everywhere</div>
-            <div style="display:flex; gap:16px; align-items:center"><svg width="28" height="28" style="stroke:var(--badge);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><use href="#i-check"/></svg>Annotate your intent</div>
           </div>
         </div>
-        <div class="card inset" style="padding:28px 36px"><p style="font-size:22px; color:var(--ink-2); line-height:1.5">Connect only the tools and MCP servers your company has approved.</p></div>
+        <div class="card inset" style="padding:28px 36px"><p style="font-size:22px; color:var(--ink-2); line-height:1.5">Connect only the tools your company has approved.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- 12 · Live demo Figma -->
+  <!-- 13 · Live demo Figma -->
   <section class="slide" data-sec="badge">
     <div class="head">
-      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · The access badge <span class="live">Live demo</span></div>
+      <div class="eyebrow badge r" style="--i:0"><span class="dot"></span>3 · MCP <span class="live">Live demo</span></div>
       <h2 class="r" style="--i:1">From Figma frame <em class="s">to built component.</em></h2>
     </div>
     <div class="row grow">
@@ -599,19 +632,19 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
       <div class="col r" style="--i:3; width:680px; flex:none; gap:20px">
         <div class="card float" style="flex:1; padding:40px">
           <div class="label">Setup, once</div>
-          <div style="font-size:36px; font-weight:600; letter-spacing:-.02em; margin:14px 0 10px">Figma’s MCP server</div>
+          <div style="font-size:36px; font-weight:600; letter-spacing:-.02em; margin:14px 0 10px">Figma’s connector</div>
           <div class="mono c-badge" style="font-size:24px; background:var(--badge-t); display:inline-block; padding:8px 16px; border-radius:12px">mcp.figma.com/mcp</div>
           <p style="font-size:23px; color:var(--ink-2); margin-top:18px; line-height:1.5">Add it in Claude or Cursor. After that, any frame link works.</p>
         </div>
         <div class="card mesh soft grain" style="padding:36px 40px">
           <div class="label">Then try</div>
-          <p style="font-size:28px; margin-top:12px; line-height:1.4; font-weight:500">“Check this frame against our accessibility skill.”</p>
+          <p style="font-size:28px; margin-top:12px; line-height:1.4; font-weight:500">“Check this frame with our accessibility skill.”</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 13 · Which one -->
+  <!-- 14 · Which one -->
   <section class="slide" data-sec="">
     <div class="head">
       <div class="eyebrow r" style="--i:0"><span class="dot"></span>All together</div>
@@ -619,19 +652,19 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
     </div>
     <div class="row grow">
       <div class="video-card r" style="--i:2; height:100%" tabindex="0" role="button" aria-label="Play or pause video">
-        <video src="videos/05-the-stack.mp4" poster="assets/v5_still.png" muted playsinline preload="auto" aria-label="Video: the intern gains a brief, a playbook and a badge and becomes a teammate"></video>
+        <video src="videos/05-the-stack.mp4" poster="assets/v5_still.png" muted playsinline preload="auto" aria-label="Video: the intern gains an .md file, a skill and MCP, and becomes a teammate"></video>
         <span class="vctl"><svg class="ic-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Video</span>
       </div>
       <div class="col grow" style="gap:16px; justify-content:center">
         <div class="card r" style="--i:3; display:flex; gap:24px; align-items:center; padding:28px 32px"><span class="tile sm brief"><svg><use href="#i-doc"/></svg></span><div><div style="font-size:24px; color:var(--ink-2)">About who we are?</div><div style="font-size:36px; font-weight:600; letter-spacing:-.02em" class="c-brief">An .md file</div></div></div>
         <div class="card r" style="--i:4; display:flex; gap:24px; align-items:center; padding:28px 32px"><span class="tile sm play"><svg><use href="#i-book"/></svg></span><div><div style="font-size:24px; color:var(--ink-2)">A task you repeat?</div><div style="font-size:36px; font-weight:600; letter-spacing:-.02em" class="c-play">A Skill</div></div></div>
-        <div class="card r" style="--i:5; display:flex; gap:24px; align-items:center; padding:28px 32px"><span class="tile sm badge"><svg><use href="#i-plug"/></svg></span><div><div style="font-size:24px; color:var(--ink-2)">Needs live data from a tool?</div><div style="font-size:36px; font-weight:600; letter-spacing:-.02em" class="c-badge">MCP</div></div></div>
+        <div class="card r" style="--i:5; display:flex; gap:24px; align-items:center; padding:28px 32px"><span class="tile sm badge"><svg><use href="#i-plug"/></svg></span><div><div style="font-size:24px; color:var(--ink-2)">Needs info from a tool?</div><div style="font-size:36px; font-weight:600; letter-spacing:-.02em" class="c-badge">MCP</div></div></div>
         <div class="r" style="--i:6; font-size:40px; padding:8px 8px 0; color:var(--ink-2)">Often: <em class="s" style="color:var(--ink)">all three.</em></div>
       </div>
     </div>
   </section>
 
-  <!-- 14 · Workflow -->
+  <!-- 15 · Workflow -->
   <section class="slide" data-sec="">
     <div class="head">
       <div class="eyebrow r" style="--i:0"><span class="dot"></span>All together</div>
@@ -654,11 +687,11 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
     </div>
   </section>
 
-  <!-- 15 · Your turn -->
+  <!-- 16 · Your turn -->
   <section class="slide" data-sec="">
     <div class="head">
       <div class="eyebrow r" style="--i:0"><span class="dot"></span>Your turn · 4 minutes</div>
-      <h2 class="r" style="--i:1">Write your first <em class="s">skill description.</em></h2>
+      <h2 class="r" style="--i:1">Write your first <em class="s">skill.</em></h2>
     </div>
     <div class="row grow">
       <div class="card r" style="--i:2; flex:1; padding:44px">
@@ -673,11 +706,11 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
       <div class="col r" style="--i:3; width:760px; flex:none; gap:20px">
         <div class="card mesh grain" style="flex:1; padding:40px 44px; display:flex; align-items:flex-end">
           <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,28,80,.42), rgba(12,28,80,0) 75%); mix-blend-mode:multiply"></div>
-          <div style="position:relative; font-size:60px; font-weight:600; letter-spacing:-.035em; line-height:1.04; color:#fff">Brief it. Teach it.<br><em class="s">Connect it.</em></div>
+          <div style="position:relative; font-size:60px; font-weight:600; letter-spacing:-.035em; line-height:1.04; color:#fff">Tell it. Teach it.<br><em class="s">Connect it.</em></div>
         </div>
         <div class="card" style="padding:28px 36px">
           <div class="label">Starter kit</div>
-          <p style="font-size:22px; margin-top:8px; line-height:1.5">DESIGN.md template · Skill template · Cheat sheet · Figma hygiene checklist · Recording</p>
+          <p style="font-size:22px; margin-top:8px; line-height:1.5">DESIGN.md template · SKILL.md template · Cheat sheet · Figma checklist · Recording</p>
         </div>
         <div class="card inset" style="padding:28px 36px">
           <div class="label">What’s next</div>

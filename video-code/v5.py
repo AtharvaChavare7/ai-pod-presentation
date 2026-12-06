@@ -1,9 +1,9 @@
 from lib import *
 
 DUR = 18
-ROWS = [("doc", "The brief", "Who we are · .md file", BLUE, 3.2),
-        ("book", "The playbook", "How we work · Skill", AMBER, 5.0),
-        ("plug", "The badge", "Reach our tools · MCP", MINT, 6.8)]
+ROWS = [("doc", ".md file", "Tells it who we are", BLUE, 3.2),
+        ("book", "Skill", "Teaches it a task", AMBER, 5.0),
+        ("plug", "MCP", "Connects it to our tools", MINT, 6.8)]
 FX, FY = 640, 600
 
 def draw(cv, t):
@@ -43,7 +43,7 @@ def draw(cv, t):
 
     k1 = eo(prog(t, 10.8, 11.8))
     if k1 > 0:
-        text(cv, "Brief it. Teach it. Connect it.", W / 2, 150 + (1 - k1) * 20, "disp", 76, TXT, k1, "c")
+        text(cv, "Tell it. Teach it. Connect it.", W / 2, 150 + (1 - k1) * 20, "disp", 76, TXT, k1, "c")
 
 if __name__ == "__main__":
     import sys

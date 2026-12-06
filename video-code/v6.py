@@ -116,7 +116,7 @@ def draw(cv, t):
 
     k1 = eo(prog(t, 26.0, 27.0)); k2 = eo(prog(t, 26.9, 27.9))
     if k1 > 0:
-        text(cv, "Brief. Playbook. Badge.", W / 2, 520 + (1 - k1) * 30, "disp", 120, TXT, k1, "c")
+        text(cv, ".md. Skill. MCP.", W / 2, 520 + (1 - k1) * 30, "disp", 120, TXT, k1, "c")
     if k2 > 0:
         text(cv, "Working together.", W / 2, 680 + (1 - k2) * 30, "disp", 120, BLUE, k2, "c")
 
