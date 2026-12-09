@@ -61,6 +61,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   opacity: 0; pointer-events: none; transition: opacity 420ms var(--press);
 }
 .slide.is-active { opacity: 1; pointer-events: auto; }
+.slide.cover { padding: 0; background: #1C1CD8; }
+.stage.on-cover .nav { opacity: 0; pointer-events: none; }
+.nav { transition: opacity 300ms var(--press); }
 
 /* reveal on enter: transform + opacity only, staggered by --i */
 .slide .r { opacity: 0; transform: translateY(24px) scale(.985); }
@@ -256,23 +259,22 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
     </div>
   </nav>
 
-  <!-- 01 · Cover -->
-  <section class="slide" data-sec="">
-    <div class="row grow" style="gap:48px">
-      <div class="col" style="flex:1; justify-content:center; gap:40px; padding-right:16px">
-        <h1 class="r" style="--i:1">Your AI intern <em class="s">just started.</em></h1>
-        <p class="lede r" style="--i:2; max-width:760px">Three things that help it do great work: <b class="c-brief" style="font-weight:600">.md files</b>, <b class="c-play" style="font-weight:600">Skills</b> and <b class="c-badge" style="font-weight:600">MCP</b>.</p>
-        <div class="r" style="--i:3; display:flex; gap:12px; align-items:center">
-          <span class="pill" style="height:64px; padding:0 30px; font-size:24px">Join the poll: [poll link]</span>
-          <span class="pill" style="width:64px; height:64px; padding:0; justify-content:center"><svg width="26" height="26" style="stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><use href="#i-arrow"/></svg></span>
-        </div>
+  <!-- 01 · Cover (wongdoody branding, our type) -->
+  <section class="slide cover" data-sec="">
+    <img src="assets/brand-pattern.svg" alt="" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%">
+    <div style="position:relative; display:flex; flex-direction:column; height:100%; padding:128px">
+      <div class="r" style="--i:0">
+        <div style="font-size:44px; font-weight:700; line-height:1; letter-spacing:-1.5px; color:#F7F7FB">wongdoody</div>
+        <div style="font-size:24px; line-height:1.2; margin-top:4px; color:#E2E3F8">An Infosys Company</div>
       </div>
-      <div class="card mesh grain r" style="--i:2; width:840px; flex:none; padding:0">
-        <img src="assets/cover.png" alt="An abstract figure with an AI badge, surrounded by three icons: a document, a book and a plug" style="position:absolute; inset:0; margin:auto; width:720px; height:720px; top:-60px">
-        <div class="glass" style="position:absolute; left:32px; right:32px; bottom:32px; padding:28px 32px; display:flex; justify-content:space-between; align-items:flex-end">
-          <div style="font-size:30px; line-height:1.35; font-weight:500; letter-spacing:-.01em">Tell it. Teach it.<br>Connect it.</div>
-          <div style="font-size:20px; opacity:.9">.md · Skill · MCP</div>
-        </div>
+      <div style="flex:1"></div>
+      <h1 class="r" style="--i:1; font-size:150px; font-weight:700; letter-spacing:-.04em; line-height:1; color:#F7F7FB">Your AI intern <em class="s">just started.</em></h1>
+      <div class="r" style="--i:2; font-size:64px; font-weight:600; letter-spacing:-.02em; line-height:1.1; margin-top:24px; color:#F7F7FB">Markdown, Skills &amp; MCP for designers</div>
+      <div class="r" style="--i:3; width:120px; height:8px; margin:40px 0; background:#5CCBF2"></div>
+      <p class="r" style="--i:4; font-size:40px; font-weight:500; line-height:1.25; margin-bottom:32px; color:#F7F7FB">Three things that help it do great work: .md files, Skills and MCP.</p>
+      <div class="r" style="--i:5; display:flex; gap:16px">
+        <span style="font-size:24px; font-weight:700; letter-spacing:.5px; color:#15152B; background:#5CCBF2; padding:10px 22px; border-radius:999px">Join the poll: [poll link]</span>
+        <span style="font-size:24px; font-weight:600; color:#F7F7FB; border:2px solid rgba(247,247,251,.5); padding:8px 22px; border-radius:999px">AI Pod · Design session</span>
       </div>
     </div>
   </section>
@@ -934,6 +936,7 @@ body:hover .hud, .hud:focus-within { opacity: 1; }
 
   function render() {
     slides.forEach((s, i) => s.classList.toggle('is-active', i === cur));
+    stage.classList.toggle('on-cover', slides[cur].classList.contains('cover'));
     const s = slides[cur];
     s.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('is-shown', +el.dataset.step <= step));
     const sec = s.dataset.sec;
